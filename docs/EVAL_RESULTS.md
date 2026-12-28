@@ -237,3 +237,30 @@ Honest 5-fold out-of-fold test on the 282 stored rows (the model never sees the 
 3. A video backbone (e.g. VideoMAE / TimeSformer) fine-tuned on cropped 16-32 frame clips.
 4. Keep the human QA review step. After review, counts are as correct as the reviewer, not the
    automatic model.
+
+## 8. Raw-video clip model experiment (2026-12-28)
+
+Goal: try the "watch the video directly" path (FACTS-style) and see if it beats pose features.
+Data: public metadata from HuggingFace `NealBeans/BoxingDataset` (2,278 clips from 17 Olympic
+videos, with timestamps and a punch bounding box). Clips were cut from the local Olympic videos
+(16 frames, 96x96 RGB crop around the punch; 8 evenly spaced frames used for training).
+Classes: landed 1,396 / missed 596 / blocked 286.
+
+Model: torchvision `r2plus1d_18` (Kinetics-400 pretrained), 3-class head, 6 epochs, batch 8,
+balanced loss, horizontal flip + brightness jitter. Scripts: `backend/scripts/extract_video_clips.py`
+and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eval_report.json`.
+
+| Test | n | Accuracy | Macro-F1 | Landed F1 | Blocked F1 | Missed F1 |
+|---|---|---|---|---|---|---|
+| **3 unseen videos** (test: gh078416, gh098416, gh188416; 14 train + 3 val videos) | 183 | **64.5%** | **53.9%** | 75.5% | 29.8% | 56.6% |
+| Random 80/10/10 clip split (same videos in train and test) | 228 | 59.2% | 48.7% | 72.8% | 29.0% | 44.3% |
+| Pose + geometry HGB (84 features) on 170 matched test clips | 170 | 51.8% | 29.8% | - | - | - |
+| Blend 0.8 video + 0.2 pose on the same 170 clips | 170 | 64.7% | 54.2% | - | - | - |
+
+- Best honest unseen-video result so far: **64.5%** (old pose-feature LOVO: 52-57%).
+- Adding anatomy/pose features to the video model does not help (64.1% -> 64.7%, within noise).
+- The 75% target was NOT reached. Blocked punches are still the weak class (F1 29.8%).
+- The model is about 250 MB, so it is not in the repo and NOT wired into the live pipeline yet.
+  Next step: cut clips for the author's reviewed sparring events, test zero-shot accuracy, and
+  wire it as a second opinion only if it holds up on phone footage.
+- Commercial "pro apps" were not reverse engineered. Public datasets and published methods were used.

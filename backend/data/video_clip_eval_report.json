@@ -1,0 +1,139 @@
+{
+  "experiment": "raw-video r2plus1d_18 clip classifier on Olympic punches",
+  "date": "2026-12-28",
+  "data": {
+    "source": "public metadata NealBeans/BoxingDataset on HuggingFace (2,278 clips, 17 Olympic videos); clips cut locally from the original Olympic videos",
+    "clips": 2278,
+    "classes": {
+      "landed": 1396,
+      "blocked": 286,
+      "missed": 596
+    },
+    "clip_size": "16 frames extracted at 96x96 RGB around the referee punch bounding box; 8 evenly spaced frames used for training"
+  },
+  "model": "torchvision r2plus1d_18, Kinetics-400 pretrained, 3-class head, 6 epochs, batch 8, AMP, balanced cross-entropy, horizontal flip + brightness jitter",
+  "unseen_video_test": {
+    "split": "grouped",
+    "test_acc": 64.5,
+    "test_macro_f1": 53.9,
+    "n_test": 183,
+    "n_train": 1819,
+    "epochs": 6,
+    "frames": 8,
+    "per_class": {
+      "landed": {
+        "precision": 69.7,
+        "recall": 82.2,
+        "f1": 75.5,
+        "support": 101
+      },
+      "blocked": {
+        "precision": 53.8,
+        "recall": 20.6,
+        "f1": 29.8,
+        "support": 34
+      },
+      "missed": {
+        "precision": 54.9,
+        "recall": 58.3,
+        "f1": 56.6,
+        "support": 48
+      }
+    },
+    "confusion": [
+      [
+        83,
+        3,
+        15
+      ],
+      [
+        19,
+        7,
+        8
+      ],
+      [
+        17,
+        3,
+        28
+      ]
+    ],
+    "best_val_f1": 51.8,
+    "seconds": 239,
+    "test_tasks": [
+      "task_kam2_gh078416",
+      "task_kam2_gh098416",
+      "task_kam2_gh188416"
+    ]
+  },
+  "random_split_test": {
+    "split": "random",
+    "test_acc": 59.2,
+    "test_macro_f1": 48.7,
+    "n_test": 228,
+    "n_train": 1822,
+    "epochs": 6,
+    "frames": 8,
+    "per_class": {
+      "landed": {
+        "precision": 75.0,
+        "recall": 70.7,
+        "f1": 72.8,
+        "support": 140
+      },
+      "blocked": {
+        "precision": 26.5,
+        "recall": 32.1,
+        "f1": 29.0,
+        "support": 28
+      },
+      "missed": {
+        "precision": 43.5,
+        "recall": 45.0,
+        "f1": 44.3,
+        "support": 60
+      }
+    },
+    "confusion": [
+      [
+        99,
+        19,
+        22
+      ],
+      [
+        6,
+        9,
+        13
+      ],
+      [
+        27,
+        6,
+        27
+      ]
+    ],
+    "best_val_f1": 45.9,
+    "seconds": 234,
+    "test_tasks": null,
+    "note": "n_train corrected to 1822 (printed value summed index numbers; split sizes were train 1822 / val 228 / test 228)"
+  },
+  "matched_pose_blend_test_170_clips": {
+    "video_only": {
+      "acc": 64.1,
+      "macro_f1": 54.1
+    },
+    "pose_and_base_hgb84": {
+      "acc": 51.8,
+      "macro_f1": 29.8
+    },
+    "blend_video_0.8_pose_0.2": {
+      "acc": 64.7,
+      "macro_f1": 54.2
+    },
+    "conclusion": "pose/anatomy features add no meaningful gain on top of the video model"
+  },
+  "limits": [
+    "75% not reached on unseen videos (64.5%).",
+    "Model weights are about 250 MB, so they are not in the GitHub repo and the live pipeline is unchanged.",
+    "Zero-shot accuracy on the author's own sparring videos is not measured yet.",
+    "Commercial apps were not reverse engineered; public data and research methods were used."
+  ]
+}

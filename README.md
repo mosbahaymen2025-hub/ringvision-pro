@@ -2,7 +2,7 @@
 
 A full-stack combat sports analytics app. It uses two smartphone cameras (front and back) to find punches and call each punch landed, blocked, or missed.
 
-> **Honest accuracy note:** the automatic landed/blocked/missed call is NOT 99% accurate. On referee-labelled videos it never saw, it gets about 50–57% of punches right. On the author's own sparring video it gets about 47% in 5-fold tests. A yes/no gate now removes most false AI flags: among the events it keeps, about 90% are real punches, and it keeps about 89% of real punches (honest 5-fold test). The outcome model now trains only on real punches. Use the **QA Review** tab to check and correct the calls. The real numbers, research notes, and tests are in `docs/EVAL_RESULTS.md`.
+> **Honest accuracy note:** the automatic landed/blocked/missed call is NOT 99% accurate. On referee-labelled videos it never saw, it gets about 50–57% of punches right. On the author's own sparring video it gets about 47% in 5-fold tests. A yes/no gate now removes most false AI flags: among the events it keeps, about 90% are real punches, and it keeps about 89% of real punches (honest 5-fold test). The outcome model now trains only on real punches. Use the **QA Review** tab to check and correct the calls. The real numbers, research notes, and tests are in `docs/EVAL_RESULTS.md`. A new offline raw-video clip model scored 64.5% on 3 unseen Olympic videos (macro-F1 53.9%), better than 52-57% with pose features, but it is not wired into the live app yet.
 >
 > **Phone setup (no coach or overhead camera needed):** put two phones at chest height, 90° or more apart, with both fighters in frame and the light behind the phones. The upload screen shows these tips.
 
