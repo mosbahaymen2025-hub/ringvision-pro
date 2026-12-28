@@ -2,7 +2,9 @@
 
 A full-stack combat sports analytics app. It uses two smartphone cameras (front and back) to find punches and call each punch landed, blocked, or missed.
 
-> **Honest accuracy note:** the automatic landed/blocked/missed call is NOT 99% accurate. On referee-labelled videos it never saw, it gets about 50–57% of punches right. On the author's own sparring video it gets about 44%. Use the **QA Review** tab to check and correct the calls. The real numbers and tests are in `docs/EVAL_RESULTS.md`.
+> **Honest accuracy note:** the automatic landed/blocked/missed call is NOT 99% accurate. On referee-labelled videos it never saw, it gets about 50–57% of punches right. On the author's own sparring video it gets about 44%. A punch-vs-no-punch gate now removes most false AI flags: among the events it keeps, about 90% are real punches, and it keeps about 87% of real punches (honest 5-fold test). Use the **QA Review** tab to check and correct the calls. The real numbers and tests are in `docs/EVAL_RESULTS.md`.
+>
+> **Phone setup (no coach or overhead camera needed):** put two phones at chest height, 90° or more apart, with both fighters in frame and the light behind the phones. The upload screen shows these tips.
 
 ---
 
@@ -88,7 +90,7 @@ ringvision-pro/
 2. **Anti-Swap Boxer Identification**: Frame 1 bounding-box setup, LAB-CLAHE-normalized HSV shirt & glove histograms (with optional manual glove-color override), global optimal pairing + temporal continuity check so Boxer A (Red) and Boxer B (Blue) never swap IDs.
 3. **Dual-View Pose Estimation & Occlusion Handling**: YOLOv8-Pose / MediaPipe keypoint extraction per camera with automatic fallback from occluded (low-confidence) view to the opposing high-confidence view.
 4. **Hybrid Kinematic + Spatial Punch Engine**: Velocity spike, elbow extension/retraction, 180–220ms per-hand temporal NMS deduplication, trajectory classification (**Jab, Cross, Hook, Uppercut**), and **dual-view hitbox intersection** requirement for Landed vs Missed/Blocked.
-5. **Human-in-the-Loop QA Layer**: Filterable timeline review screen, 0.25x slow-motion inspection, click-to-jump markers, one-click Verify / Delete False Positive, editable punch type/zone/outcome, and real-time CompuBox recalculation. Automatic calls are not 99% accurate; manual review is how you get reliable numbers.
+5. **Human-in-the-Loop QA Layer**: A 4-class ML gate (landed / blocked / missed / no-punch) drops live candidates that look like no punch. Then a filterable timeline review screen gives 0.25x slow-motion inspection, click-to-jump markers, one-click Verify / Delete False Positive, editable punch type/zone/outcome, and real-time CompuBox recalculation. Automatic calls are not 99% accurate; manual review is how you get reliable numbers.
 6. **4-Corner Camera Calibration & Homography**: Click 4 ring corners per camera (`cv2.findHomography` / DLT SVD) to project fighters onto a top-down 2D ring radar measuring real meter separation (`In-Range`, `Out-of-Range`, `Clinch`).
 7. **Glove Physics & Impact Confirmation**: Sudden glove deceleration (recoil), defender nose/ear micro head-snap within 1–3 frames, and optional audio transient ("thud/pop") spike cross-referencing.
 8. **Temporal Sequence Classifier & Clinch Gate**: Sliding 12–16 frame window enforcing `Guard → Initiation → Peak Extension → Retraction`; pauses strict punch triggers when fighters stay within clinch distance for >0.7s.

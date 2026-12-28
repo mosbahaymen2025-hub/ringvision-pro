@@ -27,7 +27,7 @@ from .calibration import (
     project_point,
 )
 from .config import PipelineConfig, detect_capabilities, get_vram_usage_mb, load_learned_thresholds
-from ..feedback import load_punch_classifier, predict_punch_outcome
+from ..feedback import load_punch_classifier, predict_punch_gate, predict_punch_outcome
 from .demo_generator import compute_analytics_summary, generate_demo_analysis
 from .glove_physics import evaluate_impact_physics
 from .geometry_features import compute_geometry_features
@@ -685,6 +685,12 @@ def run_multiview_pipeline(
                                 "target_zone": str(hit["target_zone"]),
                                 "geometry_features": geom_feats,
                             }
+                            if config.enable_not_punch_gate:
+                                keep_event, _p_punch = predict_punch_gate(
+                                    ml_bundle, ml_feats, threshold=config.not_punch_gate_threshold
+                                )
+                                if not keep_event:
+                                    continue
                             outcome, ml_conf = predict_punch_outcome(ml_bundle, ml_feats, allow_not_punch=False)
                             pred_source = "ml_classifier"
                         except Exception:

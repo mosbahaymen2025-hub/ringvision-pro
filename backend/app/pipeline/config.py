@@ -125,6 +125,9 @@ class PipelineConfig:
 
     # Punch kinematics & temporal NMS
     velocity_threshold_torso_per_sec: float = 3.1
+    # Punch vs no-punch ML gate: drop AI candidates with P(punch) below this
+    enable_not_punch_gate: bool = True
+    not_punch_gate_threshold: float = 0.50
     max_realistic_velocity_torso_per_sec: float = 28.0  # reject pose-teleport jitter spikes
     max_realistic_extension: float = 2.4
     elbow_open_min_deg: float = 115.0

@@ -27,6 +27,7 @@ LEARNED_THRESHOLDS_PATH = DATA_DIR / "learned_thresholds.json"
 PUNCH_CLASSIFIER_PATH = DATA_DIR / "punch_classifier.pkl"
 MIN_LABELS_TO_TUNE = 20
 MIN_PER_CLASS_OUTCOME = 10
+DEFAULT_NOT_PUNCH_GATE_THRESHOLD = 0.50
 
 CLASSES: Tuple[str, str, str, str] = ("landed", "blocked", "missed", "not_punch")
 OUTCOME_CLASSES: Tuple[str, str, str] = ("landed", "blocked", "missed")
@@ -682,6 +683,71 @@ def load_punch_classifier(model_path: Optional[Path] = None) -> Optional[Dict[st
     return None
 
 
+def _model_input(
+    bundle: Dict[str, object], features: Dict[str, object]
+) -> Tuple[np.ndarray, object, np.ndarray]:
+    """Slice the full feature vector to the width the bundle was trained on."""
+    x_full = extract_feature_vector(features)
+    model = bundle["model"]
+    feat_names = bundle.get("feature_names")
+    if isinstance(feat_names, list) and len(feat_names) == len(FEATURE_NAMES):
+        x = x_full.reshape(1, -1)
+    elif isinstance(feat_names, list) and len(feat_names) == len(BASE_FEATURE_NAMES):
+        # Legacy v1 bundle trained on the base 12 features only
+        x = x_full[:len(BASE_FEATURE_NAMES)].reshape(1, -1)
+    else:
+        expected = int(getattr(model, "n_features_in_", x_full.shape[0]))
+        x = x_full[:expected].reshape(1, -1)
+    return x, model, x_full
+
+
+def _outcome_probabilities(
+    bundle: Dict[str, object], features: Dict[str, object]
+) -> Tuple[Optional[np.ndarray], Optional[float]]:
+    """Return (3 outcome probabilities, P(not_punch) or None); (None, None) if no predict_proba."""
+    x, model, x_full = _model_input(bundle, features)
+    if not hasattr(model, "predict_proba"):
+        return None, None
+    classes = list(bundle["classes"])  # type: ignore[arg-type]
+    probs = np.asarray(model.predict_proba(x)[0], dtype=float)  # type: ignore[attr-defined]
+    three = np.asarray([float(probs[classes.index(c)]) if c in classes else 0.0 for c in OUTCOME_CLASSES], dtype=float)
+    p_np: Optional[float] = float(probs[classes.index("not_punch")]) if "not_punch" in classes else None
+    # Optional pose-sequence model: blend its 3 outcome probabilities with the main model.
+    seq_model = bundle.get("seq_model")
+    if seq_model is not None and hasattr(seq_model, "predict_proba"):
+        vec = sequence_vector(features)
+        if vec is not None:
+            try:
+                sp = np.asarray(seq_model.predict_proba(vec.reshape(1, -1))[0], dtype=float)  # type: ignore[attr-defined]
+                s_cls = [str(c) for c in (bundle.get("seq_classes") or OUTCOME_CLASSES)]
+                s_three = np.asarray([float(sp[s_cls.index(c)]) if c in s_cls else 0.0 for c in OUTCOME_CLASSES], dtype=float)
+                w = float(bundle.get("seq_weight", 0.5))
+                main3 = three / (three.sum() + 1e-12)
+                blended = (1.0 - w) * main3 + w * (s_three / (s_three.sum() + 1e-12))
+                blended = blended / (blended.sum() + 1e-12)
+                three = blended * (1.0 - p_np if p_np is not None else 1.0)
+            except Exception:
+                pass
+    return three, p_np
+
+
+def predict_punch_gate(
+    bundle: Dict[str, object],
+    features: Dict[str, object],
+    threshold: float = DEFAULT_NOT_PUNCH_GATE_THRESHOLD,
+) -> Tuple[bool, float]:
+    """Punch vs no-punch gate for live AI candidate events.
+
+    Returns (keep, p_punch). P(punch) = 1 - P(not_punch) from a 4-class bundle.
+    Bundles without a `not_punch` class keep every candidate.
+    """
+    three, p_np = _outcome_probabilities(bundle, features)
+    if three is None or p_np is None:
+        return True, 1.0
+    p_punch = float(np.clip(three.sum(), 0.0, 1.0))
+    return bool(p_punch >= float(threshold)), round(p_punch, 3)
+
+
 def predict_punch_outcome(
     bundle: Dict[str, object],
     features: Dict[str, object],
@@ -694,45 +760,18 @@ def predict_punch_outcome(
     Set allow_not_punch=False for the live pipeline, where event existence is already
     decided by the detector and an outcome class is required.
     """
-    x_full = extract_feature_vector(features)
-    model = bundle["model"]
-    feat_names = bundle.get("feature_names")
-    if isinstance(feat_names, list) and len(feat_names) == len(FEATURE_NAMES):
-        x = x_full.reshape(1, -1)
-    elif isinstance(feat_names, list) and len(feat_names) == len(BASE_FEATURE_NAMES):
-        # Legacy v1 bundle trained on the base 12 features only
-        x = x_full[:len(BASE_FEATURE_NAMES)].reshape(1, -1)
-    else:
-        expected = int(getattr(model, "n_features_in_", x_full.shape[0]))
-        x = x_full[:expected].reshape(1, -1)
-    classes = list(bundle["classes"])  # type: ignore[arg-type]
-    if hasattr(model, "predict_proba"):
-        probs = np.asarray(model.predict_proba(x)[0], dtype=float)  # type: ignore[attr-defined]
-        three = np.asarray([float(probs[classes.index(c)]) if c in classes else 0.0 for c in OUTCOME_CLASSES], dtype=float)
-        p_np = float(probs[classes.index("not_punch")]) if "not_punch" in classes else 0.0
-        # Optional pose-sequence model: blend its 3 outcome probabilities with the main model.
-        seq_model = bundle.get("seq_model")
-        if seq_model is not None and hasattr(seq_model, "predict_proba"):
-            vec = sequence_vector(features)
-            if vec is not None:
-                try:
-                    sp = np.asarray(seq_model.predict_proba(vec.reshape(1, -1))[0], dtype=float)  # type: ignore[attr-defined]
-                    s_cls = [str(c) for c in (bundle.get("seq_classes") or OUTCOME_CLASSES)]
-                    s_three = np.asarray([float(sp[s_cls.index(c)]) if c in s_cls else 0.0 for c in OUTCOME_CLASSES], dtype=float)
-                    w = float(bundle.get("seq_weight", 0.5))
-                    main3 = three / (three.sum() + 1e-12)
-                    blended = (1.0 - w) * main3 + w * (s_three / (s_three.sum() + 1e-12))
-                    blended = blended / (blended.sum() + 1e-12)
-                    three = blended * (1.0 - p_np if "not_punch" in classes else 1.0)
-                except Exception:
-                    pass
-        if "not_punch" in classes and allow_not_punch:
+    three, p_np = _outcome_probabilities(bundle, features)
+    if three is not None:
+        if p_np is not None and allow_not_punch:
             dist = np.asarray([three[0], three[1], three[2], p_np], dtype=float)
             names = list(OUTCOME_CLASSES) + ["not_punch"]
             idx = int(np.argmax(dist))
             return names[idx], round(float(np.clip(dist[idx], 0.0, 0.99)), 3)
         idx = int(np.argmax(three))
         return OUTCOME_CLASSES[idx], round(float(np.clip(three[idx], 0.0, 0.99)), 3)
+    # Model without predict_proba (plain classifier): class-index prediction.
+    x, model, _x_full = _model_input(bundle, features)
+    classes = list(bundle["classes"])  # type: ignore[arg-type]
     idx = int(model.predict(x)[0])  # type: ignore[attr-defined]
     if not allow_not_punch and str(classes[idx]) == "not_punch":
         return "missed", 0.5

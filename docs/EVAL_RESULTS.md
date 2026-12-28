@@ -172,6 +172,30 @@ often; blocked punches are still mostly missed.
   punch.
 - **The 99% target was NOT reached. Do not claim 99% automatic accuracy.**
 
+### Punch vs no-punch gate (added to the live pipeline on 2026-12-28)
+
+The production 4-class RF (`v3-base12-tuned-rf`, base 12 features, trained on 282 human rows:
+25 landed / 40 blocked / 44 missed / 173 not_punch) now gates live AI candidates. Before this
+change, every AI candidate went to QA, so 63% of the flagged events were not punches.
+
+Honest 5-fold out-of-fold test on the 282 stored rows (the model never sees the test row):
+
+| Rule | Kept events | Real punches kept (recall) | Share of kept events that are real punches (precision) |
+|---|---|---|---|
+| No gate (all 282 AI flags kept) | 282 | 100% | 38.7% |
+| Gate P(punch) >= 0.50 (default) | 106 | 87.2% | 89.6% |
+| Gate P(punch) >= 0.60 | 101 | 86.2% | 93.1% |
+
+- Config: `PipelineConfig.enable_not_punch_gate = True`, `not_punch_gate_threshold = 0.50`.
+- Code: `feedback.predict_punch_gate()`; called in `pipeline_runner.py` before the outcome call.
+- In-sample check with the saved bundle gives 99% recall / 89% precision at 0.50. That is
+  optimistic because the bundle was trained on those rows. Use the out-of-fold numbers above.
+- Tried and skipped: mixing the 4,293 Olympic events into amateur training lowered amateur CV
+  accuracy from 55.0% to 45.9% (domain shift). Adding pose-sequence summary features to the
+  amateur outcome model raised 101-row CV from 45.5% to 48.5% (+3 points, small and noisy).
+- The app upload screen now shows simple phone placement tips (chest height, 90° or more apart,
+  both fighters in frame, light behind the phones) for users without a coach or overhead camera.
+
 ### Tests and checks run (2026-12-28)
 
 - `backend/tests/run_all.py`: 4/4 test files pass (core modules, ML classifier, multi-round

@@ -320,6 +320,16 @@ export function SetupWizard({ demoResults, onAnalysisReady }: SetupWizardProps) 
             </div>
           </div>
 
+          <div className="rounded-xl border border-slateborder bg-obsidian/70 px-4 py-3 text-[11px] leading-relaxed text-slate-300">
+            <div className="mb-1 text-xs font-bold text-white">Phone setup tips (no coach or overhead camera needed)</div>
+            <ul className="list-disc space-y-0.5 pl-4">
+              <li>Use two phones on chairs, a table, or cheap tripods at chest height, about 2 to 3 m from the ring.</li>
+              <li>Place the phones on different sides, 90 degrees or more apart, and keep both fighters fully in frame.</li>
+              <li>Do not move a phone during the round. Use the rear camera at 1080p and 60 fps if the phone can.</li>
+              <li>Keep the light behind the phones, and clap once before the round to help the audio sync.</li>
+            </ul>
+          </div>
+
           {intakeMode === 'rounds' ? (
             <div className="rounded-xl border border-landed/40 bg-obsidian/80 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
