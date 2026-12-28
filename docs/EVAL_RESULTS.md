@@ -257,7 +257,8 @@ and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eva
 | Pose + geometry HGB (84 features) on 170 matched test clips | 170 | 51.8% | 29.8% | - | - | - |
 | Blend 0.8 video + 0.2 pose on the same 170 clips | 170 | 64.7% | 54.2% | - | - | - |
 
-- Best honest unseen-video result so far: **64.5%** (old pose-feature LOVO: 52-57%).
+- Best honest unseen-video result: **65.6%** with 16 frames (8-frame model 64.5%; old pose-feature LOVO: 52-57%).
+- Flip test-time augmentation and averaging the 8-frame + 16-frame models did NOT help (about 60%, blocked F1 0). Keep the single 16-frame model. Detailed numbers: `video_report_ensemble.json` inside the report JSON.
 - Adding anatomy/pose features to the video model does not help (64.1% -> 64.7%, within noise).
 - The 75% target was NOT reached. Blocked punches are still the weak class (F1 29.8%).
 - The model is about 250 MB, so it is not in the repo and NOT wired into the live pipeline yet.

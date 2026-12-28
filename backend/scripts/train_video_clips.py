@@ -61,7 +61,9 @@ def main():
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--tag", default="")
     args = ap.parse_args()
+    tag = args.tag or args.split
     torch.manual_seed(args.seed); np.random.seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     meta = json.load(open(HF / "clips_meta.json", encoding="utf-8"))
@@ -126,16 +128,16 @@ def main():
     for i, c in enumerate(OUT):
         print(f"  {c:<8} P {p[i]*100:5.1f} R {r[i]*100:5.1f} F1 {f1c[i]*100:5.1f} support {int(s[i])}", flush=True)
     print("  confusion (rows=true landed/blocked/missed):", cm.tolist(), flush=True)
-    torch.save(model.state_dict(), HF / f"video_model_{args.split}.pt")
-    report = {"split": args.split, "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
-              "n_test": int(len(yy)), "n_train": int(tr.sum()), "epochs": args.epochs, "frames": args.frames,
+    torch.save(model.state_dict(), HF / f"video_model_{tag}.pt")
+    report = {"split": args.split, "tag": tag, "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
+              "n_test": int(len(yy)), "n_train": int(tr.sum()), "epochs": args.epochs, "frames": args.frames, "lr": args.lr,
               "per_class": {OUT[i]: {"precision": round(float(p[i]*100), 1), "recall": round(float(r[i]*100), 1),
                                      "f1": round(float(f1c[i]*100), 1), "support": int(s[i])} for i in range(3)},
               "confusion": cm.tolist(), "best_val_f1": round(float(best_f1), 1),
               "seconds": round(time.time() - t_all), "test_tasks": TEST_TASKS if args.split == "grouped" else None}
-    json.dump(report, open(HF / f"video_report_{args.split}.json", "w"), indent=2)
-    np.savez(HF / f"video_probs_{args.split}.npz", P=P, y=yy, groups=groups[te], rows=rows[te])
-    print("saved", HF / f"video_model_{args.split}.pt", flush=True)
+    json.dump(report, open(HF / f"video_report_{tag}.json", "w"), indent=2)
+    np.savez(HF / f"video_probs_{tag}.npz", P=P, y=yy, groups=groups[te], rows=rows[te])
+    print("saved", HF / f"video_model_{tag}.pt", flush=True)
 
 
 if __name__ == "__main__":
