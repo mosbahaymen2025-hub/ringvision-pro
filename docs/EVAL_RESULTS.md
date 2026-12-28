@@ -196,6 +196,25 @@ Honest 5-fold out-of-fold test on the 282 stored rows (the model never sees the 
 - The app upload screen now shows simple phone placement tips (chest height, 90° or more apart,
   both fighters in frame, light behind the phones) for users without a coach or overhead camera.
 
+### Split gate/outcome models (2026-12-28)
+
+- The old 4-class model did two jobs at once: "is this a punch?" and "what happened?". The
+  bundle now has a separate 3-class outcome model trained on real punches only (109 rows) and
+  a binary gate trained on all 282 rows. The old 4-class `model` stays as a fallback.
+- Honest 5-fold test with the production folds: outcome accuracy **44.0% -> 46.8%**,
+  macro-F1 **42.5% -> 45.4%**. A separate shuffled 5-fold estimate of the punch-only outcome
+  model gives 55.0%. Gate: precision **89.8%**, recall **89.0%** at threshold 0.50. Among
+  gate-kept punches in the shuffled split: outcome accuracy 57.9%.
+- Tried and skipped: all 31 old features (45.9% vs 55.0% for base 12 in the shuffled test),
+  and a binary landed-vs-not-landed model (landed F1 43.1%, recall 44.0%).
+- Research (2026-12-28): the best published result on this exact Olympic dataset is 83.25%
+  for 8-class punch labels (FACTS, raw-video transformer, 2024). Other results: ST-GCN++
+  hit judgement 88% on its own split; glove sensors 76% for "what it hit" and 89.6% for
+  punch type on unseen boxers; CompuBox uses two human operators. No method found reaches
+  95%+ for landed/blocked/missed on unseen normal phone video. A cloud video-AI key was
+  not available in the service catalog, and published evidence does not show that video
+  LLMs solve this fine-grained contact task.
+
 ### Tests and checks run (2026-12-28)
 
 - `backend/tests/run_all.py`: 4/4 test files pass (core modules, ML classifier, multi-round

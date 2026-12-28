@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T09:20:25.073005+00:00",
+  "updated_at": "2026-12-28T16:29:18.953702+00:00",
   "model_label": "v3-base12-tuned-rf",
   "engine": "sklearn_random_forest",
   "model_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\ringvision-pro\\backend\\data\\punch_classifier.pkl",
@@ -25,7 +25,7 @@
   "overall_accuracy_pct": 44.0,
   "macro_f1_pct": 42.5,
   "all_class_accuracy_pct": 74.1,
-  "train_accuracy_pct": 99.1,
+  "train_accuracy_pct": 98.2,
   "per_class": {
     "landed": {
       "precision": 39.1,
@@ -84,6 +84,53 @@
     "missed",
     "not_punch"
   ],
+  "outcome_model_cv_accuracy_pct": 46.8,
+  "outcome_model_cv_macro_f1_pct": 45.4,
+  "outcome_model_per_class": {
+    "landed": {
+      "precision": 40.9,
+      "recall": 36.0,
+      "f1": 38.3,
+      "support": 25
+    },
+    "blocked": {
+      "precision": 51.4,
+      "recall": 45.0,
+      "f1": 48.0,
+      "support": 40
+    },
+    "missed": {
+      "precision": 46.2,
+      "recall": 54.5,
+      "f1": 50.0,
+      "support": 44
+    }
+  },
+  "outcome_model_confusion_matrix": [
+    [
+      9,
+      4,
+      12
+    ],
+    [
+      6,
+      18,
+      16
+    ],
+    [
+      7,
+      13,
+      24
+    ]
+  ],
+  "outcome_model_labels": [
+    "landed",
+    "blocked",
+    "missed"
+  ],
+  "four_class_cv_outcome_accuracy_pct": 44.0,
+  "gate_cv_precision_pct": 89.8,
+  "gate_cv_recall_pct": 89.0,
   "ready_for_rerun": false,
   "old_thresholds": {
     "velocity_threshold_torso_per_sec": 3.1,

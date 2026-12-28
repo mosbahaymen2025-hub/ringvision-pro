@@ -557,6 +557,79 @@ def tune_thresholds_from_feedback(
     feature_names = list(BASE_FEATURE_NAMES) if n_feat == len(BASE_FEATURE_NAMES) else list(FEATURE_NAMES)
     tune_label = f"v{FEATURE_VERSION}-base{n_feat}-tuned-{'rf' if 'random_forest' in engine_name else 'logreg'}"
 
+    # 2b. Split models: binary punch-vs-not_punch gate (all rows) + 3-class outcome model
+    #     (punch rows only). On the same folds, the punch-only model predicts outcome better
+    #     than the 4-class model. The legacy 4-class model stays in the bundle as fallback.
+    outcome_model = None
+    gate_model = None
+    gate_probs = None
+    split_cv_out = cv_out
+    split_cv_f1 = cv_out_macro_f1
+    split_per_class: Dict[str, Dict[str, float]] = {}
+    split_confusion: List[List[int]] = []
+    gate_cv_precision: Optional[float] = None
+    gate_cv_recall: Optional[float] = None
+    split_train_acc = train_acc
+    outcome_feature_names = feature_names
+    gate_feature_names = feature_names
+    if "random_forest" in engine_name and bool(out_mask.any()):
+        y_punch = out_mask.astype(int)
+        y_out = y[out_mask]
+        outcome_idx = np.where(out_mask)[0]
+        # Own stratified folds per task: the gate is binary (all rows), the outcome
+        # model is 3-class (real punch rows only).
+        gate_folds = _stratified_folds(y_punch, n_splits=n_splits)
+        if not gate_folds:
+            gate_folds = [(np.arange(len(y_punch)), np.array([], dtype=int))]
+        oof_gate = np.zeros(len(y_punch), dtype=int)
+        for trn_idx, val_idx in gate_folds:
+            if len(val_idx) == 0:
+                continue
+            if len(np.unique(y_punch[trn_idx])) >= 2:
+                gclf, _ge, nf_g = _fit_fold_model(X[trn_idx], y_punch[trn_idx])
+                oof_gate[val_idx] = gclf.predict(X[val_idx][:, :nf_g])  # type: ignore[attr-defined]
+            else:
+                oof_gate[val_idx] = 1
+        y_out_counts = np.bincount(y_out, minlength=len(OUTCOME_CLASSES))
+        n_out_splits = max(2, min(5, int(y_out_counts[y_out_counts > 0].min())))
+        oof_split = np.zeros(len(y_out), dtype=int)
+        for trn_idx, val_idx in _stratified_folds(y_out, n_splits=n_out_splits):
+            if len(val_idx) == 0:
+                continue
+            if len(np.unique(y_out[trn_idx])) < 2:
+                oof_split[val_idx] = 0
+                continue
+            oclf, _oe, nf_o = _fit_fold_model(X[outcome_idx[trn_idx]], y_out[trn_idx])
+            oof_split[val_idx] = oclf.predict(X[outcome_idx[val_idx]][:, :nf_o])  # type: ignore[attr-defined]
+        split_cv_out = round(float((oof_split == y_out).mean()) * 100.0, 1)
+        f1s: List[float] = []
+        for ci, cname in enumerate(OUTCOME_CLASSES):
+            tp = int(((oof_split == ci) & (y_out == ci)).sum())
+            fp = int(((oof_split == ci) & (y_out != ci)).sum())
+            fn = int(((oof_split != ci) & (y_out == ci)).sum())
+            prec = tp / (tp + fp) if (tp + fp) else 0.0
+            rec = tp / (tp + fn) if (tp + fn) else 0.0
+            f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+            f1s.append(f1)
+            split_per_class[cname] = {
+                "precision": round(prec * 100.0, 1),
+                "recall": round(rec * 100.0, 1),
+                "f1": round(f1 * 100.0, 1),
+                "support": int((y_out == ci).sum()),
+            }
+        split_cv_f1 = round(float(np.mean(f1s)) * 100.0, 1)
+        split_confusion = [[int(((y_out == i) & (oof_split == j)).sum()) for j in range(3)] for i in range(3)]
+        gate_tp = int(((oof_gate == 1) & (y_punch == 1)).sum())
+        gate_kept = int((oof_gate == 1).sum())
+        gate_cv_recall = round(gate_tp / max(1, int(y_punch.sum())) * 100.0, 1)
+        gate_cv_precision = round(gate_tp / max(1, gate_kept) * 100.0, 1)
+        gate_probs = {"precision_pct": gate_cv_precision, "recall_pct": gate_cv_recall, "kept": gate_kept, "real_punches": int(y_punch.sum())}
+        outcome_model, outcome_engine, nf_o = _fit_fold_model(X[outcome_idx], y_out)
+        gate_model, gate_engine, nf_g = _fit_fold_model(X, y_punch)
+        outcome_feature_names = list(BASE_FEATURE_NAMES) if nf_o == len(BASE_FEATURE_NAMES) else list(FEATURE_NAMES)
+        gate_feature_names = list(BASE_FEATURE_NAMES) if nf_g == len(BASE_FEATURE_NAMES) else list(FEATURE_NAMES)
+        split_train_acc = round(float((outcome_model.predict(X[outcome_idx][:, :nf_o]) == y_out).mean()) * 100.0, 1)  # type: ignore[attr-defined]
+
     model_bundle = {
         "version": 2,
         "feature_version": FEATURE_VERSION,
@@ -568,10 +641,20 @@ def tune_thresholds_from_feedback(
         "classes": list(CLASSES),
         "feature_names": feature_names,
         "model": final_clf,
-        "cv_accuracy_pct": cv_out,
-        "cv_macro_f1_pct": cv_out_macro_f1,
+        "outcome_model": outcome_model,
+        "outcome_classes": list(OUTCOME_CLASSES),
+        "outcome_feature_names": outcome_feature_names,
+        "gate_model": gate_model,
+        "gate_classes": [0, 1],
+        "gate_feature_names": gate_feature_names,
+        "gate_cv": gate_probs,
+        "cv_accuracy_pct": split_cv_out,
+        "cv_macro_f1_pct": split_cv_f1,
+        "four_class_cv_outcome_accuracy_pct": cv_out,
+        "gate_cv_precision_pct": gate_cv_precision,
+        "gate_cv_recall_pct": gate_cv_recall,
         "all_class_cv_accuracy_pct": cv_metrics["overall_accuracy_pct"],
-        "train_accuracy_pct": train_acc,
+        "train_accuracy_pct": split_train_acc,
         "n_train_rows": int(len(y)),
         "class_counts": {CLASSES[i]: int(class_counts[i]) for i in range(len(CLASSES))},
         "trained_at": datetime.now(timezone.utc).isoformat(),
@@ -628,7 +711,7 @@ def tune_thresholds_from_feedback(
     old_acc = round(float((old_pred == y_bin).mean()) * 100.0, 1) if len(y_bin) else 0.0
 
     ready_for_rerun = bool(
-        float(cv_out) >= 70.0
+        float(split_cv_out) >= 70.0
         and len(samples) >= MIN_LABELS_TO_TUNE
         and min(outcome_counts.values()) >= MIN_PER_CLASS_OUTCOME
     )
@@ -651,10 +734,18 @@ def tune_thresholds_from_feedback(
         "overall_accuracy_pct": cv_out,
         "macro_f1_pct": cv_out_macro_f1,
         "all_class_accuracy_pct": cv_metrics["overall_accuracy_pct"],
-        "train_accuracy_pct": train_acc,
+        "train_accuracy_pct": split_train_acc,
         "per_class": cv_metrics["per_class"],
         "confusion_matrix": cv_metrics["confusion_matrix"],
         "labels": cv_metrics["labels"],
+        "outcome_model_cv_accuracy_pct": split_cv_out,
+        "outcome_model_cv_macro_f1_pct": split_cv_f1,
+        "outcome_model_per_class": split_per_class,
+        "outcome_model_confusion_matrix": split_confusion,
+        "outcome_model_labels": list(OUTCOME_CLASSES),
+        "four_class_cv_outcome_accuracy_pct": cv_out,
+        "gate_cv_precision_pct": gate_cv_precision,
+        "gate_cv_recall_pct": gate_cv_recall,
         "ready_for_rerun": ready_for_rerun,
         "old_thresholds": current_defaults,
         "new_thresholds": best_thr,
@@ -701,18 +792,38 @@ def _model_input(
     return x, model, x_full
 
 
-def _outcome_probabilities(
-    bundle: Dict[str, object], features: Dict[str, object]
-) -> Tuple[Optional[np.ndarray], Optional[float]]:
-    """Return (3 outcome probabilities, P(not_punch) or None); (None, None) if no predict_proba."""
-    x, model, x_full = _model_input(bundle, features)
+def _sliced_probs(
+    model: object,
+    feat_names: object,
+    classes: List[str],
+    x_full: np.ndarray,
+) -> Optional[np.ndarray]:
+    """Class-aligned probabilities for one model; None if it has no predict_proba."""
     if not hasattr(model, "predict_proba"):
-        return None, None
-    classes = list(bundle["classes"])  # type: ignore[arg-type]
+        return None
+    if isinstance(feat_names, list) and len(feat_names) == len(FEATURE_NAMES):
+        x = x_full.reshape(1, -1)
+    elif isinstance(feat_names, list) and len(feat_names) == len(BASE_FEATURE_NAMES):
+        x = x_full[:len(BASE_FEATURE_NAMES)].reshape(1, -1)
+    else:
+        expected = int(getattr(model, "n_features_in_", x_full.shape[0]))
+        x = x_full[:expected].reshape(1, -1)
     probs = np.asarray(model.predict_proba(x)[0], dtype=float)  # type: ignore[attr-defined]
-    three = np.asarray([float(probs[classes.index(c)]) if c in classes else 0.0 for c in OUTCOME_CLASSES], dtype=float)
-    p_np: Optional[float] = float(probs[classes.index("not_punch")]) if "not_punch" in classes else None
-    # Optional pose-sequence model: blend its 3 outcome probabilities with the main model.
+    model_cls = [str(c) for c in getattr(model, "classes_", classes)]
+    targets = [str(c) for c in classes]
+    if len(model_cls) == len(targets) and all(c.lstrip("-").isdigit() for c in model_cls):
+        # Integer-encoded model classes (0..K-1) are already in target order.
+        return probs
+    return np.asarray([float(probs[model_cls.index(c)]) if c in model_cls else 0.0 for c in targets], dtype=float)
+
+
+def _apply_seq_blend(
+    bundle: Dict[str, object], features: Dict[str, object], three: np.ndarray, total_mass: float
+) -> np.ndarray:
+    """Blend the optional pose-sequence model into 3 outcome probabilities.
+
+    The returned 3 probabilities always sum to `total_mass` (= P(punch)).
+    """
     seq_model = bundle.get("seq_model")
     if seq_model is not None and hasattr(seq_model, "predict_proba"):
         vec = sequence_vector(features)
@@ -725,9 +836,52 @@ def _outcome_probabilities(
                 main3 = three / (three.sum() + 1e-12)
                 blended = (1.0 - w) * main3 + w * (s_three / (s_three.sum() + 1e-12))
                 blended = blended / (blended.sum() + 1e-12)
-                three = blended * (1.0 - p_np if p_np is not None else 1.0)
+                return blended * float(total_mass)
             except Exception:
                 pass
+    return three / (three.sum() + 1e-12) * float(total_mass)
+
+
+def _outcome_probabilities(
+    bundle: Dict[str, object], features: Dict[str, object]
+) -> Tuple[Optional[np.ndarray], Optional[float]]:
+    """Return (3 outcome probabilities, P(not_punch) or None); (None, None) if no predict_proba."""
+    x_full = extract_feature_vector(features)
+    outcome_model = bundle.get("outcome_model")
+    if outcome_model is not None:
+        # Split bundle: outcome model is 3-class (trained on real punches only); the
+        # binary gate model gives P(punch). Outcome probabilities are scaled by P(punch).
+        three = _sliced_probs(
+            outcome_model,
+            bundle.get("outcome_feature_names") or bundle.get("feature_names"),
+            list(bundle.get("outcome_classes") or OUTCOME_CLASSES),
+            x_full,
+        )
+        if three is None:
+            return None, None
+        p_punch = 1.0
+        gate_model = bundle.get("gate_model")
+        if gate_model is not None:
+            g = _sliced_probs(
+                gate_model,
+                bundle.get("gate_feature_names") or bundle.get("feature_names"),
+                ["0", "1"],
+                x_full,
+            )
+            if g is not None:
+                p_punch = float(np.clip(g[1], 0.0, 1.0))
+        three = three / (three.sum() + 1e-12)
+        three = _apply_seq_blend(bundle, features, three, p_punch)
+        return three, float(1.0 - p_punch)
+    # Legacy single-model bundle (4-class, or 3-class without a gate).
+    classes = [str(c) for c in bundle["classes"]]  # type: ignore[arg-type]
+    raw = _sliced_probs(bundle["model"], bundle.get("feature_names"), classes, x_full)
+    if raw is None:
+        return None, None
+    three = np.asarray([float(raw[classes.index(c)]) if c in classes else 0.0 for c in OUTCOME_CLASSES], dtype=float)
+    p_np: Optional[float] = float(raw[classes.index("not_punch")]) if "not_punch" in classes else None
+    total_mass = 1.0 - p_np if p_np is not None else 1.0
+    three = _apply_seq_blend(bundle, features, three, total_mass)
     return three, p_np
 
 
