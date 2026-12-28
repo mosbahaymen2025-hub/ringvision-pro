@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RingVision Pro — Live Multi-View Telemetry</title>
+<style>
+  :root { --bg:#06090f; --card:#0c121e; --b:#1c263b; --red:#ff3b4f; --blue:#3b82f6; --green:#00e676; --amber:#f59e0b; --txt:#e2e8f0; --muted:#94a3b8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif; }
+  header { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 18px; background:rgba(6,9,15,0.95); border-bottom:1px solid var(--b); backdrop-filter:blur(8px); }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; font-size:14px; }
+  .logo { width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--red),var(--blue)); display:grid; place-items:center; font-size:14px; }
+  .pill { font-family:ui-monospace,monospace; font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid var(--b); color:var(--muted); background:var(--card); }
+  nav { display:flex; gap:4px; background:var(--card); padding:4px; border-radius:8px; border:1px solid var(--b); }
+  nav button { background:none; border:none; color:var(--muted); font-size:12px; font-weight:600; padding:6px 12px; border-radius:6px; cursor:pointer; }
+  nav button.active { background:#1e293b; color:#fff; }
+  .exports a { color:var(--txt); text-decoration:none; font-size:11px; font-weight:600; border:1px solid var(--b); background:var(--card); padding:6px 10px; border-radius:6px; margin-left:4px; }
+  .exports a:hover { border-color:var(--green); color:var(--green); }
+  main { max-width:1520px; margin:0 auto; padding:14px 18px; }
+  .grid { display:grid; grid-template-columns:1.85fr 1fr; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--b); border-radius:12px; overflow:hidden; }
+  .card-pad { padding:14px; }
+  .cams { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--b); }
+  .cam-wrap { position:relative; aspect-ratio:16/9; background:var(--bg); }
+  canvas.cam { width:100%; height:100%; display:block; }
+  .cam-tag { position:absolute; top:8px; left:8px; background:rgba(6,9,15,0.82); border:1px solid var(--b); border-radius:4px; padding:2px 7px; font:700 10px ui-monospace,monospace; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:rgba(6,9,15,0.78); border-bottom:1px solid var(--b); }
+  .bar.bottom { border-bottom:none; border-top:1px solid var(--b); }
+  button.btn { background:var(--bg); color:var(--muted); border:1px solid var(--b); border-radius:6px; padding:4px 9px; font-size:11px; font-weight:600; cursor:pointer; }
+  button.btn.on { border-color:var(--green); color:var(--green); background:rgba(0,230,118,0.1); }
+  button.btn.play { background:#fff; color:var(--bg); font-weight:800; border:none; padding:5px 12px; }
+  button.btn.red { border-color:rgba(255,59,79,0.6); color:var(--red); background:rgba(255,59,79,0.12); }
+  button.btn.blue { border-color:rgba(59,130,246,0.6); color:var(--blue); background:rgba(59,130,246,0.12); }
+  .mono { font-family:ui-monospace,SFMono-Regular,monospace; font-variant-numeric:tabular-nums; }
+  .scores { display:grid; grid-template-columns:1fr auto 1fr; text-align:center; background:var(--bg); border:1px solid var(--b); border-radius:8px; padding:12px; margin:10px 0; }
+  .big { font-size:28px; font-weight:800; }
+  .tbar { height:6px; background:#1e293b; border-radius:999px; overflow:hidden; display:flex; margin-top:4px; }
+  .timeline { position:relative; height:52px; background:var(--bg); border:1px solid var(--b); border-radius:8px; cursor:pointer; margin-top:8px; }
+  .tl-mid { position:absolute; left:0; right:0; top:50%; height:1px; background:var(--b); }
+  .clinch { position:absolute; top:0; bottom:0; background:rgba(245,158,11,0.16); border-left:1px solid rgba(245,158,11,0.55); border-right:1px solid rgba(245,158,11,0.55); }
+  .mk { position:absolute; width:9px; height:9px; border-radius:50%; transform:translate(-50%,-50%); border:1px solid transparent; cursor:pointer; }
+  .mk.hit { box-shadow:0 0 0 1px var(--green); }
+  .mk.miss { background:var(--bg) !important; }
+  .playhead { position:absolute; top:0; bottom:0; width:2px; background:#fff; box-shadow:0 0 8px #fff; pointer-events:none; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--b); text-align:left; font-family:ui-monospace,monospace; }
+  th { font-size:10px; color:var(--muted); text-transform:uppercase; }
+  .hide { display:none !important; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-top:14px; }
+  .badge { font:700 10px ui-monospace,monospace; padding:3px 8px; border-radius:6px; border:1px solid var(--b); }
+  .note { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.4); color:#fde68a; border-radius:8px; padding:8px 12px; font-size:12px; margin-bottom:12px; }
+  @media (max-width:1050px) { .grid, .row2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">RV</div>
+    <span>RingVision <span style="color:var(--red)">Pro</span></span>
+    <span class="pill" id="modePill">LOADING...</span>
+  </div>
+  <nav>
+    <button class="active" onclick="setTab('live',this)">Live Telemetry</button>
+    <button onclick="setTab('qa',this)">QA Review (99%)</button>
+    <button onclick="setTab('tac',this)">Tactical &amp; Heatmaps</button>
+  </nav>
+  <div class="exports">
+    <a href="/api/sessions/demo-sparring-01/export/json" download>JSON</a>
+    <a href="/api/sessions/demo-sparring-01/export/csv" download>CSV</a>
+    <a href="/api/sessions/demo-sparring-01/export/report" target="_blank">HTML Report</a>
+  </div>
+</header>
+
+<main>
+  <div class="note">
+    <strong>Zero-Build Instant Preview</strong> running live on FastAPI (<code class="mono">/api</code>). For the full modular React + TypeScript + Tailwind CSS dashboard (including the 4-step Setup Wizard &amp; Recharts graphs), run <code class="mono">npm install &amp;&amp; npm run dev</code> inside <code class="mono">frontend/</code>.
+  </div>
+
+  <!-- LIVE TAB -->
+  <section id="tab-live">
+    <div class="grid">
+      <div class="card">
+        <div class="bar">
+          <div style="font:700 11px ui-monospace,monospace;letter-spacing:.06em;">● DUAL-VIEW SYNCHRONIZED PLAYER <span id="syncLabel" class="pill"></span></div>
+          <div>
+            <button class="btn on" id="ovSkel" onclick="toggleOv('skeleton',this)">Skeleton</button>
+            <button class="btn on" id="ovHit" onclick="toggleOv('hitboxes',this)">Hitboxes</button>
+            <button class="btn on" id="ovTrail" onclick="toggleOv('trails',this)">Glove Trails</button>
+            <button class="btn on" id="ovReid" onclick="toggleOv('reid',this)">ReID IDs</button>
+          </div>
+        </div>
+        <div class="cams">
+          <div class="cam-wrap"><canvas id="camF" class="cam"></canvas><div class="cam-tag" style="color:var(--red)">CAM A · FRONT · 60 FPS</div></div>
+          <div class="cam-wrap"><canvas id="camB" class="cam"></canvas><div class="cam-tag" style="color:var(--blue)">CAM B · BACK · 60 FPS</div></div>
+        </div>
+        <div class="bar bottom">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn" onclick="jumpPunch(-1)">⏮</button>
+            <button class="btn play" id="playBtn" onclick="togglePlay()">▶ Play</button>
+            <button class="btn" onclick="jumpPunch(1)">⏭</button>
+            <span class="mono" id="timeLbl" style="font-size:12px;margin-left:6px;">0:02.00</span>
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="btn" onclick="setRate(0.25,this)">0.25x</button>
+            <button class="btn" onclick="setRate(0.5,this)">0.5x</button>
+            <button class="btn on" onclick="setRate(1,this)">1x</button>
+            <button class="btn" onclick="setRate(2,this)">2x</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn red" onclick="quickLog('A')">[A] Log Red</button>
+            <button class="btn blue" onclick="quickLog('B')">[B] Log Blue</button>
+          </div>
+        </div>
+        <div class="card-pad" style="padding-top:8px;">
+          <div class="mono" style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);">
+            <span>SYNCHRONIZED TIMELINE (Red=Top · Blue=Bottom · Amber=Clinch Gate)</span>
+            <span id="qaTop"></span>
+          </div>
+          <div class="timeline" id="tl" onclick="scrubClick(event)">
+            <div class="tl-mid"></div>
+            <div id="tlItems"></div>
+            <div class="playhead" id="ph"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CompuBox -->
+      <div class="card card-pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;">CompuBox Telemetry</strong>
+          <span class="badge" id="rangeBadge" style="color:var(--green);border-color:rgba(0,230,118,0.5);">IN RANGE</span>
+        </div>
+        <div class="scores">
+          <div>
+            <div style="color:var(--red);font-size:11px;font-weight:700;" id="nameA">RED</div>
+            <div class="big mono" id="ldA">0</div>
+            <div class="mono" style="font-size:11px;color:var(--muted);" id="thA">/0 (0%)</div>
+          </div>
+          <div style="display:grid;place-items:center;font-size:10px;color:var(--muted);">LANDED<br/>VS</div>
+          <div>
+            <div style="color:var(--blue);font-size:11px;font-weight:700;" id="nameB">BLUE</div>
+            <div class="big mono" id="ldB">0</div>
+            <div class="mono" style="font-size:11px;color:var(--muted);" id="thB">/0 (0%)</div>
+          </div>
+        </div>
+        <div id="typeRows" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;">
+          <div style="width:100%;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Top-Down Ring Homography Radar</div>
+          <canvas id="radar" width="210" height="210" style="border:1px solid var(--b);border-radius:8px;"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QA REVIEW TAB -->
+  <section id="tab-qa" class="hide">
+    <div class="card card-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><strong>Human-in-the-Loop Event Review Ledger</strong><span style="color:var(--muted);font-size:12px;margin-left:8px;">Verify or delete false positives — stats recalculate live on backend!</span></div>
+        <span class="mono" style="color:var(--green);font-weight:700;" id="qaScore"></span>
+      </div>
+      <div style="max-height:540px;overflow:auto;">
+        <table>
+          <thead><tr><th>Time</th><th>Fighter</th><th>Type</th><th>Zone</th><th>Outcome</th><th>View</th><th>Physics</th><th>Action</th></tr></thead>
+          <tbody id="qaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TACTICAL TAB -->
+  <section id="tab-tac" class="hide">
+    <div class="row2">
+      <div class="card card-pad" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:8px;">RED LANDED SILHOUETTE</div>
+        <svg id="silA" viewBox="0 0 200 220" width="210" height="230"></svg>
+      </div>
+      <div class="card card-pad" style="text-align:center;">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px;">BLUE LANDED SILHOUETTE</div>
+        <svg id="silB" viewBox="0 0 200 220" width="210" height="230"></svg>
+      </div>
+      <div class="card card-pad">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px;">ROUND-BY-ROUND COMPARISON</div>
+        <table><thead><tr><th>Rnd</th><th>Red</th><th>Blue</th><th>Edge</th></tr></thead><tbody id="rndBody"></tbody></table>
+      </div>
+    </div>
+    <div class="card card-pad" style="margin-top:14px;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px;">EXCHANGE-BY-EXCHANGE BREAKDOWN</div>
+      <table><thead><tr><th>#</th><th>Window</th><th>Shots</th><th>Initiator</th><th>Counter</th><th>Score (R-B)</th><th>Winner</th></tr></thead><tbody id="exBody"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+let DATA = null, T = 2.0, PLAYING = false, RATE = 1, LAST = null;
+const OV = { skeleton:true, hitboxes:true, trails:true, reid:true };
+const SID = 'demo-sparring-01';
+
+async function init() {
+  const h = await (await fetch('/api/health')).json();
+  DATA = await (await fetch(`/api/sessions/${SID}/results`)).json();
+  document.getElementById('modePill').textContent = `API LIVE · ${h.capabilities.device.toUpperCase()} · ${DATA.mode.toUpperCase()}`;
+  document.getElementById('syncLabel').textContent = `OFFSET ${DATA.sync.offset_ms}ms`;
+  renderAllUI();
+  requestAnimationFrame(loop);
+}
+
+function setTab(id, btn) {
+  ['live','qa','tac'].forEach(k => document.getElementById('tab-'+k).classList.toggle('hide', k !== id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function toggleOv(k, btn) { OV[k] = !OV[k]; btn.classList.toggle('on', OV[k]); drawCams(); }
+function togglePlay() { PLAYING = !PLAYING; document.getElementById('playBtn').textContent = PLAYING ? '⏸ Pause' : '▶ Play'; }
+function setRate(r, btn) { RATE = r; btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
+function scrubClick(e) { const r = e.currentTarget.getBoundingClientRect(); T = Math.max(0, Math.min(DATA.duration_s, ((e.clientX - r.left)/r.width)*DATA.duration_s)); updateFrame(); }
+function jumpPunch(d) {
+  const evs = DATA.events.filter(e => !e.deleted);
+  const tgt = d > 0 ? (evs.find(e => e.timestamp > T + 0.08) || evs[0]) : ([...evs].reverse().find(e => e.timestamp < T - 0.08) || evs[evs.length-1]);
+  if (tgt) { T = Math.max(0, tgt.timestamp - 0.14); updateFrame(); }
+}
+
+async function quickLog(fid) {
+  const res = await fetch(`/api/sessions/${SID}/events`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ fighter_id:fid, timestamp:T, punch_type:'jab', target_zone:'head', landed:true }) });
+  const j = await res.json();
+  DATA.events.push(j.event); DATA.events.sort((a,b) => a.timestamp - b.timestamp); DATA.summary = j.summary;
+  renderAllUI();
+}
+async function verifyEv(id, v) {
+  const res = await fetch(`/api/sessions/${SID}/events/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ verified:v }) });
+  const j = await res.json();
+  DATA.events = DATA.events.map(e => e.id === id ? j.event : e); DATA.summary = j.summary;
+  renderAllUI();
+}
+async function delEv(id) {
+  const res = await fetch(`/api/sessions/${SID}/events/${id}`, { method:'DELETE' });
+  const j = await res.json();
+  DATA.events = DATA.events.map(e => e.id === id ? { ...e, deleted:true } : e); DATA.summary = j.summary;
+  renderAllUI();
+}
+
+function renderAllUI() {
+  const s = DATA.summary, fa = s.fighters.A, fb = s.fighters.B;
+  document.getElementById('nameA').textContent = DATA.fighters_meta.A.name;
+  document.getElementById('nameB').textContent = DATA.fighters_meta.B.name;
+  document.getElementById('ldA').textContent = fa.landed;
+  document.getElementById('thA').textContent = `/${fa.thrown} (${fa.accuracy}%)`;
+  document.getElementById('ldB').textContent = fb.landed;
+  document.getElementById('thB').textContent = `/${fb.thrown} (${fb.accuracy}%)`;
+  document.getElementById('qaTop').textContent = `QA ${s.human_qa_pct}% · Est Acc ${s.estimated_accuracy}%`;
+  document.getElementById('qaScore').textContent = `Verified ${s.verified_count}/${s.total_events} (${s.human_qa_pct}%) · Est. Acc ${s.estimated_accuracy}%`;
+
+  const types = ['jab','cross','hook','uppercut'];
+  document.getElementById('typeRows').innerHTML = types.map(k => {
+    const a = fa.types[k], b = fb.types[k], tot = Math.max(1, a.landed + b.landed);
+    return `<div><div class="mono" style="display:flex;justify-content:space-between;font-size:11px;">
+      <span style="color:var(--red)">${a.landed}/${a.thrown}</span><span style="color:var(--muted)">${k.toUpperCase()}</span><span style="color:var(--blue)">${b.landed}/${b.thrown}</span>
+    </div><div class="tbar"><div style="width:${a.landed/tot*100}%;background:var(--red)"></div><div style="width:${b.landed/tot*100}%;background:var(--blue)"></div></div></div>`;
+  }).join('');
+
+  // Timeline
+  const dur = DATA.duration_s;
+  let html = DATA.clinch_windows.map(c => `<div class="clinch" style="left:${c.start/dur*100}%;width:${Math.max(1,(c.end-c.start)/dur*100)}%"></div>`).join('');
+  html += DATA.events.filter(e => !e.deleted).map(e => `<div class="mk ${e.landed?'hit':'miss'}" title="${e.fighter_id} ${e.punch_type} @ ${e.timestamp.toFixed(2)}s" onclick="event.stopPropagation();T=${Math.max(0,e.timestamp-0.18)};updateFrame();" style="left:${e.timestamp/dur*100}%;top:${e.fighter_id==='A'?'28%':'72%'};background:${e.fighter_id==='A'?'var(--red)':'var(--blue)'};border-color:${e.fighter_id==='A'?'var(--red)':'var(--blue)'}"></div>`).join('');
+  document.getElementById('tlItems').innerHTML = html;
+
+  // QA Ledger
+  document.getElementById('qaBody').innerHTML = DATA.events.filter(e => !e.deleted).map(e => `<tr>
+    <td>${e.timestamp.toFixed(2)}s</td>
+    <td style="color:${e.fighter_id==='A'?'var(--red)':'var(--blue)'};font-weight:700">${e.fighter_id==='A'?'RED':'BLUE'}</td>
+    <td>${e.punch_type.toUpperCase()}</td><td>${e.target_zone.toUpperCase()}</td>
+    <td style="color:${e.landed?'var(--green)':'var(--muted)'}">${e.landed?'LANDED':'MISS'}</td>
+    <td>${e.view_source}</td><td>${e.physics.physics_score}</td>
+    <td><button class="btn ${e.verified?'on':''}" onclick="verifyEv('${e.id}',${!e.verified})">${e.verified?'✓':'Verify'}</button>
+        <button class="btn red" onclick="delEv('${e.id}')">Del</button></td></tr>`).join('');
+
+  // Silhouettes
+  const drawSil = (id, pts, color) => {
+    document.getElementById(id).innerHTML = `<ellipse cx="100" cy="44" rx="28" ry="34" fill="#111827" stroke="#334155" stroke-width="2"/>
+      <path d="M54 90 Q100 76 146 90 L152 178 Q100 190 48 178 Z" fill="#111827" stroke="#334155" stroke-width="2"/>`
+      + pts.map(p => `<circle cx="${p.x*200}" cy="${p.y*235}" r="8" fill="${color}" opacity="0.3"/><circle cx="${p.x*200}" cy="${p.y*235}" r="2.6" fill="${color}"/>`).join('');
+  };
+  drawSil('silA', fa.placement_points, '#ff3b4f');
+  drawSil('silB', fb.placement_points, '#3b82f6');
+
+  document.getElementById('rndBody').innerHTML = s.rounds.map(r => `<tr><td>R${r.round}</td><td style="color:var(--red)">${r.a_landed}/${r.a_thrown} (${r.a_accuracy}%)</td><td style="color:var(--blue)">${r.b_landed}/${r.b_thrown} (${r.b_accuracy}%)</td><td>${r.winner}</td></tr>`).join('');
+  document.getElementById('exBody').innerHTML = s.exchanges.map(x => `<tr><td>${x.index}</td><td>${x.start.toFixed(1)}–${x.end.toFixed(1)}s</td><td>${x.shots}</td><td>${x.initiator}</td><td>${x.counter_by||'—'}</td><td>${x.a_landed}-${x.b_landed}</td><td>${x.winner}</td></tr>`).join('');
+  updateFrame();
+}
+
+function drawCams() {
+  if (!DATA) return;
+  const pos = DATA.ring_positions.find(p => p.t >= T) || DATA.ring_positions[DATA.ring_positions.length-1];
+  const rb = document.getElementById('rangeBadge');
+  rb.textContent = `${pos.state.replace('_',' ').toUpperCase()} · ${pos.distance_m.toFixed(2)}m`;
+  rb.style.color = pos.state === 'clinch' ? 'var(--amber)' : pos.state === 'in_range' ? 'var(--green)' : 'var(--muted)';
+  drawOne('camF', 'front', pos);
+  drawOne('camB', 'back', pos);
+  drawRadar(pos);
+}
+
+function drawOne(cid, cam, pos) {
+  const c = document.getElementById(cid), w = 640, h = 360;
+  if (c.width !== w) { c.width = w; c.height = h; }
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#070b14'); g.addColorStop(1,'#0f172a');
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  ctx.beginPath(); ctx.moveTo(w*0.19,h*0.5); ctx.lineTo(w*0.81,h*0.5); ctx.lineTo(w*0.96,h*0.92); ctx.lineTo(w*0.04,h*0.92); ctx.closePath();
+  ctx.fillStyle = '#152036'; ctx.fill(); ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.stroke();
+  [0.26,0.34,0.42].forEach((ry,i) => { ctx.beginPath(); ctx.moveTo(w*0.04,h*(ry+0.04)); ctx.lineTo(w*0.19,h*ry); ctx.lineTo(w*0.81,h*ry); ctx.lineTo(w*0.96,h*(ry+0.04)); ctx.strokeStyle = i===0?'rgba(255,59,79,0.42)':'rgba(226,232,240,0.22)'; ctx.stroke(); });
+
+  const map = (rx, ry) => { const mx = cam==='front'?rx:1-rx, my = cam==='front'?ry:1-ry; return { x:w*(0.14+mx*0.72), y:h*(0.52+my*0.36), s:0.75+my*0.4 }; };
+  const pA = map(pos.a[0], pos.a[1]), pB = map(pos.b[0], pos.b[1]);
+  const ev = DATA.events.find(e => !e.deleted && Math.abs(e.timestamp - T) < 0.24);
+  const prog = ev ? Math.max(0, 1 - Math.abs(ev.timestamp - T)/0.24) : 0;
+
+  [{id:'A',p:pA,o:pB,c:'#ff3b4f'},{id:'B',p:pB,o:pA,c:'#3b82f6'}].sort((a,b)=>a.p.y-b.p.y).forEach(f => {
+    const sc=f.p.s, bh=h*0.44*sc, bw=bh*0.42, dir=f.o.x>=f.p.x?1:-1;
+    const shY=f.p.y-bh*0.78, hipY=f.p.y-bh*0.46, hdY=f.p.y-bh*0.9;
+    let wx=f.p.x+dir*bw*0.36, wy=shY+bh*0.08;
+    if (ev && ev.fighter_id===f.id) { wx += (f.o.x-f.p.x)*0.65*prog; wy += ((ev.target_zone==='head'?f.o.y-bh*0.89:f.o.y-bh*0.58)-wy)*prog; }
+    ctx.fillStyle = f.c; ctx.beginPath(); ctx.roundRect(f.p.x-bw*0.24,shY,bw*0.48,hipY-shY+6,8*sc); ctx.fill();
+    ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(f.p.x,hdY,12*sc,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 6*sc; ctx.beginPath(); ctx.moveTo(f.p.x+dir*bw*0.16,shY); ctx.lineTo(wx,wy); ctx.stroke();
+    ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(wx,wy,8*sc,0,Math.PI*2); ctx.fill();
+    if (OV.trails && ev && ev.fighter_id===f.id) { ctx.strokeStyle=f.c; ctx.lineWidth=4*sc; ctx.beginPath(); ctx.moveTo(f.p.x+dir*bw*0.12,shY+12); ctx.lineTo(wx,wy); ctx.stroke(); }
+    if (OV.skeleton) { ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(f.p.x,hdY); ctx.lineTo(f.p.x,hipY); ctx.lineTo(f.p.x-8*sc,f.p.y); ctx.moveTo(f.p.x,hipY); ctx.lineTo(f.p.x+8*sc,f.p.y); ctx.stroke(); }
+    if (OV.hitboxes) { ctx.setLineDash([4,3]); ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.strokeRect(f.p.x-16*sc,hdY-16*sc,32*sc,32*sc); ctx.strokeRect(f.p.x-bw*0.27,shY,bw*0.54,hipY-shY+6); ctx.setLineDash([]); }
+    if (OV.reid) { ctx.strokeStyle=f.c; ctx.strokeRect(f.p.x-bw*0.48,hdY-20*sc,bw*0.96,f.p.y-hdY+24*sc); ctx.fillStyle=f.c; ctx.fillRect(f.p.x-bw*0.48,hdY-34*sc,64,14); ctx.fillStyle='#fff'; ctx.font='bold 9px monospace'; ctx.fillText(`ID:${f.id} ReID`,f.p.x-bw*0.48+4,hdY-24*sc); }
+    if (ev && ev.landed && ev.fighter_id!==f.id && prog>0.5) { ctx.strokeStyle=`rgba(0,230,118,${prog})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(f.p.x,ev.target_zone==='head'?hdY:(shY+hipY)/2,(1-prog)*40+10,0,Math.PI*2); ctx.stroke(); }
+  });
+}
+
+function drawRadar(pos) {
+  const c = document.getElementById('radar'), ctx = c.getContext('2d'), s = 210, p = 14, inn = s-p*2;
+  ctx.fillStyle = '#06090f'; ctx.fillRect(0,0,s,s);
+  ctx.strokeStyle = '#334155'; ctx.strokeRect(p,p,inn,inn);
+  ctx.beginPath(); ctx.moveTo(p+pos.a[0]*inn,p+pos.a[1]*inn); ctx.lineTo(p+pos.b[0]*inn,p+pos.b[1]*inn); ctx.strokeStyle='#00e676'; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='#ff3b4f'; ctx.beginPath(); ctx.arc(p+pos.a[0]*inn,p+pos.a[1]*inn,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#3b82f6'; ctx.beginPath(); ctx.arc(p+pos.b[0]*inn,p+pos.b[1]*inn,6,0,Math.PI*2); ctx.fill();
+}
+
+function updateFrame() {
+  if (!DATA) return;
+  document.getElementById('timeLbl').textContent = `${Math.floor(T/60)}:${(T%60).toFixed(2).padStart(5,'0')}`;
+  document.getElementById('ph').style.left = `${(T/DATA.duration_s)*100}%`;
+  drawCams();
+}
+
+function loop(now) {
+  if (PLAYING && DATA) {
+    if (LAST !== null) { T += ((now - LAST)/1000)*RATE; if (T >= DATA.duration_s) { T = 0; } updateFrame(); }
+  }
+  LAST = now;
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('keydown', e => {
+  if (e.code==='Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key==='a'||e.key==='A') quickLog('A');
+  else if (e.key==='b'||e.key==='B') quickLog('B');
+});
+init();
+</script>
+</body>
+</html>

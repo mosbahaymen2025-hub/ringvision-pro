@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / frontend build cache
+node_modules/
+frontend/tsconfig.tsbuildinfo
+.vite/
+
+# Personal data and runtime files (never share)
+backend/data/uploads/
+backend/data/cache/
+backend/data/feedback_labels*.jsonl
+backend/data/feedback_labels*.json
+backend/data/borderline_labels_*.json
+backend/data/measured_backfill_log.json
+backend/data/olympic_eval_events.json
+backend/.cloud-attachments/
+.cloud-attachments/
+*.log
+*.bak
+.env

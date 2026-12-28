@@ -1,0 +1,719 @@
+{
+  "generated_utc": "2026-12-27T09:10:02.259997+00:00",
+  "seq_version": 1,
+  "amateur": {
+    "n": 101,
+    "class_counts": {
+      "missed": 40,
+      "blocked": 38,
+      "landed": 23
+    },
+    "strat": {
+      "rf12_only": {
+        "acc": 49.5,
+        "macro_f1": 48.1,
+        "per_class": {
+          "landed": {
+            "precision": 40.9,
+            "recall": 39.1,
+            "f1": 40.0,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 51.2,
+            "recall": 55.3,
+            "f1": 53.2,
+            "n": 38
+          },
+          "missed": {
+            "precision": 52.6,
+            "recall": 50.0,
+            "f1": 51.3,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            9,
+            6,
+            8
+          ],
+          [
+            7,
+            21,
+            10
+          ],
+          [
+            6,
+            14,
+            20
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_logreg": {
+        "acc": 44.6,
+        "macro_f1": 44.0,
+        "per_class": {
+          "landed": {
+            "precision": 35.5,
+            "recall": 47.8,
+            "f1": 40.7,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 57.9,
+            "recall": 57.9,
+            "f1": 57.9,
+            "n": 38
+          },
+          "missed": {
+            "precision": 37.5,
+            "recall": 30.0,
+            "f1": 33.3,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            11,
+            2,
+            10
+          ],
+          [
+            6,
+            22,
+            10
+          ],
+          [
+            14,
+            14,
+            12
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_mlp": {
+        "acc": 41.6,
+        "macro_f1": 40.4,
+        "per_class": {
+          "landed": {
+            "precision": 36.8,
+            "recall": 30.4,
+            "f1": 33.3,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 47.4,
+            "recall": 47.4,
+            "f1": 47.4,
+            "n": 38
+          },
+          "missed": {
+            "precision": 38.6,
+            "recall": 42.5,
+            "f1": 40.5,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            7,
+            4,
+            12
+          ],
+          [
+            5,
+            18,
+            15
+          ],
+          [
+            7,
+            16,
+            17
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_logreg": {
+        "acc": 44.6,
+        "macro_f1": 44.3,
+        "per_class": {
+          "landed": {
+            "precision": 37.9,
+            "recall": 47.8,
+            "f1": 42.3,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 54.1,
+            "recall": 52.6,
+            "f1": 53.3,
+            "n": 38
+          },
+          "missed": {
+            "precision": 40.0,
+            "recall": 35.0,
+            "f1": 37.3,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            11,
+            3,
+            9
+          ],
+          [
+            6,
+            20,
+            12
+          ],
+          [
+            12,
+            14,
+            14
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_mlp": {
+        "acc": 41.6,
+        "macro_f1": 40.9,
+        "per_class": {
+          "landed": {
+            "precision": 36.4,
+            "recall": 34.8,
+            "f1": 35.6,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 48.6,
+            "recall": 47.4,
+            "f1": 48.0,
+            "n": 38
+          },
+          "missed": {
+            "precision": 38.1,
+            "recall": 40.0,
+            "f1": 39.0,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            8,
+            3,
+            12
+          ],
+          [
+            6,
+            18,
+            14
+          ],
+          [
+            8,
+            16,
+            16
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      }
+    },
+    "group": {
+      "rf12_only": {
+        "acc": 42.6,
+        "macro_f1": 38.8,
+        "per_class": {
+          "landed": {
+            "precision": 19.0,
+            "recall": 17.4,
+            "f1": 18.2,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 47.8,
+            "recall": 57.9,
+            "f1": 52.4,
+            "n": 38
+          },
+          "missed": {
+            "precision": 50.0,
+            "recall": 42.5,
+            "f1": 45.9,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            4,
+            9,
+            10
+          ],
+          [
+            9,
+            22,
+            7
+          ],
+          [
+            8,
+            15,
+            17
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_logreg": {
+        "acc": 42.6,
+        "macro_f1": 40.5,
+        "per_class": {
+          "landed": {
+            "precision": 26.9,
+            "recall": 30.4,
+            "f1": 28.6,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 53.5,
+            "recall": 60.5,
+            "f1": 56.8,
+            "n": 38
+          },
+          "missed": {
+            "precision": 40.6,
+            "recall": 32.5,
+            "f1": 36.1,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            7,
+            5,
+            11
+          ],
+          [
+            7,
+            23,
+            8
+          ],
+          [
+            12,
+            15,
+            13
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_mlp": {
+        "acc": 41.6,
+        "macro_f1": 38.2,
+        "per_class": {
+          "landed": {
+            "precision": 19.0,
+            "recall": 17.4,
+            "f1": 18.2,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 50.0,
+            "recall": 52.6,
+            "f1": 51.3,
+            "n": 38
+          },
+          "missed": {
+            "precision": 45.0,
+            "recall": 45.0,
+            "f1": 45.0,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            4,
+            7,
+            12
+          ],
+          [
+            8,
+            20,
+            10
+          ],
+          [
+            9,
+            13,
+            18
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_logreg": {
+        "acc": 42.6,
+        "macro_f1": 40.1,
+        "per_class": {
+          "landed": {
+            "precision": 28.0,
+            "recall": 30.4,
+            "f1": 29.2,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 51.1,
+            "recall": 63.2,
+            "f1": 56.5,
+            "n": 38
+          },
+          "missed": {
+            "precision": 41.4,
+            "recall": 30.0,
+            "f1": 34.8,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            7,
+            6,
+            10
+          ],
+          [
+            7,
+            24,
+            7
+          ],
+          [
+            11,
+            17,
+            12
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_mlp": {
+        "acc": 43.6,
+        "macro_f1": 39.5,
+        "per_class": {
+          "landed": {
+            "precision": 23.5,
+            "recall": 17.4,
+            "f1": 20.0,
+            "n": 23
+          },
+          "blocked": {
+            "precision": 50.0,
+            "recall": 60.5,
+            "f1": 54.8,
+            "n": 38
+          },
+          "missed": {
+            "precision": 44.7,
+            "recall": 42.5,
+            "f1": 43.6,
+            "n": 40
+          }
+        },
+        "cm": [
+          [
+            4,
+            8,
+            11
+          ],
+          [
+            5,
+            23,
+            10
+          ],
+          [
+            8,
+            15,
+            17
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      }
+    },
+    "best_candidate": "rf12_only",
+    "best_score": 43.5
+  },
+  "olympic": {
+    "n": 364,
+    "videos": 6,
+    "class_counts": {
+      "missed": 96,
+      "blocked": 53,
+      "landed": 215
+    },
+    "lovo": {
+      "rf12_only": {
+        "acc": 45.9,
+        "macro_f1": 37.3,
+        "per_class": {
+          "landed": {
+            "precision": 68.0,
+            "recall": 57.2,
+            "f1": 62.1,
+            "n": 215
+          },
+          "blocked": {
+            "precision": 13.8,
+            "recall": 20.8,
+            "f1": 16.5,
+            "n": 53
+          },
+          "missed": {
+            "precision": 32.0,
+            "recall": 34.4,
+            "f1": 33.2,
+            "n": 96
+          }
+        },
+        "cm": [
+          [
+            123,
+            41,
+            51
+          ],
+          [
+            23,
+            11,
+            19
+          ],
+          [
+            35,
+            28,
+            33
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_logreg": {
+        "acc": 38.5,
+        "macro_f1": 33.4,
+        "per_class": {
+          "landed": {
+            "precision": 62.1,
+            "recall": 44.2,
+            "f1": 51.6,
+            "n": 215
+          },
+          "blocked": {
+            "precision": 14.7,
+            "recall": 28.3,
+            "f1": 19.4,
+            "n": 53
+          },
+          "missed": {
+            "precision": 27.5,
+            "recall": 31.2,
+            "f1": 29.3,
+            "n": 96
+          }
+        },
+        "cm": [
+          [
+            95,
+            60,
+            60
+          ],
+          [
+            19,
+            15,
+            19
+          ],
+          [
+            39,
+            27,
+            30
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "seq_mlp": {
+        "acc": 46.4,
+        "macro_f1": 31.9,
+        "per_class": {
+          "landed": {
+            "precision": 60.1,
+            "recall": 66.5,
+            "f1": 63.1,
+            "n": 215
+          },
+          "blocked": {
+            "precision": 10.8,
+            "recall": 7.5,
+            "f1": 8.9,
+            "n": 53
+          },
+          "missed": {
+            "precision": 24.7,
+            "recall": 22.9,
+            "f1": 23.8,
+            "n": 96
+          }
+        },
+        "cm": [
+          [
+            143,
+            20,
+            52
+          ],
+          [
+            34,
+            4,
+            15
+          ],
+          [
+            61,
+            13,
+            22
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_logreg": {
+        "acc": 45.9,
+        "macro_f1": 37.3,
+        "per_class": {
+          "landed": {
+            "precision": 67.4,
+            "recall": 57.7,
+            "f1": 62.2,
+            "n": 215
+          },
+          "blocked": {
+            "precision": 14.5,
+            "recall": 22.6,
+            "f1": 17.6,
+            "n": 53
+          },
+          "missed": {
+            "precision": 32.0,
+            "recall": 32.3,
+            "f1": 32.1,
+            "n": 96
+          }
+        },
+        "cm": [
+          [
+            124,
+            43,
+            48
+          ],
+          [
+            23,
+            12,
+            18
+          ],
+          [
+            37,
+            28,
+            31
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      },
+      "blend_mlp": {
+        "acc": 48.1,
+        "macro_f1": 33.4,
+        "per_class": {
+          "landed": {
+            "precision": 60.9,
+            "recall": 68.8,
+            "f1": 64.6,
+            "n": 215
+          },
+          "blocked": {
+            "precision": 13.5,
+            "recall": 9.4,
+            "f1": 11.1,
+            "n": 53
+          },
+          "missed": {
+            "precision": 26.2,
+            "recall": 22.9,
+            "f1": 24.4,
+            "n": 96
+          }
+        },
+        "cm": [
+          [
+            148,
+            21,
+            46
+          ],
+          [
+            32,
+            5,
+            16
+          ],
+          [
+            63,
+            11,
+            22
+          ]
+        ],
+        "labels": [
+          "landed",
+          "blocked",
+          "missed"
+        ]
+      }
+    }
+  }
+}

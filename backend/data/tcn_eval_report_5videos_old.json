@@ -1,0 +1,264 @@
+{
+  "n": 373,
+  "videos": 5,
+  "class_counts": {
+    "missed": 104,
+    "blocked": 42,
+    "landed": 227
+  },
+  "models": {
+    "always_landed": {
+      "acc": 60.9,
+      "macro_f1": 25.2,
+      "per_class": {
+        "landed": {
+          "precision": 60.9,
+          "recall": 100.0,
+          "f1": 75.7,
+          "n": 227
+        },
+        "blocked": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 42
+        },
+        "missed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 104
+        }
+      },
+      "cm": [
+        [
+          227,
+          0,
+          0
+        ],
+        [
+          42,
+          0,
+          0
+        ],
+        [
+          104,
+          0,
+          0
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "rf12": {
+      "acc": 41.8,
+      "macro_f1": 31.8,
+      "per_class": {
+        "landed": {
+          "precision": 63.7,
+          "recall": 51.1,
+          "f1": 56.7,
+          "n": 227
+        },
+        "blocked": {
+          "precision": 4.1,
+          "recall": 7.1,
+          "f1": 5.2,
+          "n": 42
+        },
+        "missed": {
+          "precision": 31.4,
+          "recall": 35.6,
+          "f1": 33.3,
+          "n": 104
+        }
+      },
+      "cm": [
+        [
+          116,
+          45,
+          66
+        ],
+        [
+          24,
+          3,
+          15
+        ],
+        [
+          42,
+          25,
+          37
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "tcn_seq": {
+      "acc": 44.8,
+      "macro_f1": 33.9,
+      "per_class": {
+        "landed": {
+          "precision": 59.2,
+          "recall": 56.8,
+          "f1": 58.0,
+          "n": 227
+        },
+        "blocked": {
+          "precision": 13.6,
+          "recall": 14.3,
+          "f1": 14.0,
+          "n": 42
+        },
+        "missed": {
+          "precision": 28.8,
+          "recall": 30.8,
+          "f1": 29.8,
+          "n": 104
+        }
+      },
+      "cm": [
+        [
+          129,
+          30,
+          68
+        ],
+        [
+          25,
+          6,
+          11
+        ],
+        [
+          64,
+          8,
+          32
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "tcn_seq_base": {
+      "acc": 50.9,
+      "macro_f1": 35.9,
+      "per_class": {
+        "landed": {
+          "precision": 63.2,
+          "recall": 66.5,
+          "f1": 64.8,
+          "n": 227
+        },
+        "blocked": {
+          "precision": 10.3,
+          "recall": 7.1,
+          "f1": 8.5,
+          "n": 42
+        },
+        "missed": {
+          "precision": 34.3,
+          "recall": 34.6,
+          "f1": 34.4,
+          "n": 104
+        }
+      },
+      "cm": [
+        [
+          151,
+          20,
+          56
+        ],
+        [
+          26,
+          3,
+          13
+        ],
+        [
+          62,
+          6,
+          36
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "blend_seq_base_rf12": {
+      "acc": 52.0,
+      "macro_f1": 36.5,
+      "per_class": {
+        "landed": {
+          "precision": 63.5,
+          "recall": 68.3,
+          "f1": 65.8,
+          "n": 227
+        },
+        "blocked": {
+          "precision": 11.1,
+          "recall": 7.1,
+          "f1": 8.7,
+          "n": 42
+        },
+        "missed": {
+          "precision": 35.3,
+          "recall": 34.6,
+          "f1": 35.0,
+          "n": 104
+        }
+      },
+      "cm": [
+        [
+          155,
+          18,
+          54
+        ],
+        [
+          27,
+          3,
+          12
+        ],
+        [
+          62,
+          6,
+          36
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    }
+  },
+  "best": "blend_seq_base_rf12",
+  "per_video_best": {
+    "task_kam2_gh078416": {
+      "n": 46,
+      "acc": 28.3
+    },
+    "task_kam2_gh088416": {
+      "n": 159,
+      "acc": 54.7
+    },
+    "task_kam2_gh098416": {
+      "n": 61,
+      "acc": 60.7
+    },
+    "task_kam2_gh108416": {
+      "n": 97,
+      "acc": 54.6
+    },
+    "task_kam2_gh118416": {
+      "n": 10,
+      "acc": 40.0
+    }
+  }
+}

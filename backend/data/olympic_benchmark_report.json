@@ -1,0 +1,600 @@
+{
+  "n_events": 4293,
+  "class_counts": {
+    "missed": 1101,
+    "blocked": 504,
+    "landed": 2688
+  },
+  "tasks": [
+    "task_kam2_gh078416",
+    "task_kam2_gh088416",
+    "task_kam2_gh098416",
+    "task_kam2_gh108416",
+    "task_kam2_gh118416",
+    "task_kam2_gh128416",
+    "task_kam2_gh138416",
+    "task_kam2_gh148416",
+    "task_kam2_gh158416",
+    "task_kam2_gh168416",
+    "task_kam2_gh178416",
+    "task_kam2_gh188416",
+    "task_kam2_gh198416",
+    "task_kam2_gh208416",
+    "task_kam2_gh218416",
+    "task_kam4_gh069681",
+    "task_kam4_gh079681",
+    "task_kam4_gh089681",
+    "task_kam4_gh099681",
+    "task_kam4_gh109681",
+    "task_kam4_gh119681",
+    "task_kam4_gh129681",
+    "task_kam4_gh139681",
+    "task_kam4_gh149681",
+    "task_kam4_gh159681",
+    "task_kam4_gh169681",
+    "task_kam4_gh179681",
+    "task_kam4_gh189681",
+    "task_kam4_gh199681"
+  ],
+  "models": {
+    "always_missed": {
+      "acc": 25.6,
+      "macro_f1": 13.6,
+      "per_class": {
+        "landed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 504
+        },
+        "missed": {
+          "precision": 25.6,
+          "recall": 100.0,
+          "f1": 40.8,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          0,
+          0,
+          2688
+        ],
+        [
+          0,
+          0,
+          504
+        ],
+        [
+          0,
+          0,
+          1101
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "always_majority": {
+      "acc": 62.6,
+      "macro_f1": 25.7,
+      "per_class": {
+        "landed": {
+          "precision": 62.6,
+          "recall": 100.0,
+          "f1": 77.0,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 504
+        },
+        "missed": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          2688,
+          0,
+          0
+        ],
+        [
+          504,
+          0,
+          0
+        ],
+        [
+          1101,
+          0,
+          0
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "physics_rules": {
+      "acc": 23.3,
+      "macro_f1": 23.4,
+      "per_class": {
+        "landed": {
+          "precision": 65.0,
+          "recall": 14.1,
+          "f1": 23.2,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 11.0,
+          "recall": 48.4,
+          "f1": 18.0,
+          "n": 504
+        },
+        "missed": {
+          "precision": 25.2,
+          "recall": 34.2,
+          "f1": 29.0,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          379,
+          1382,
+          927
+        ],
+        [
+          65,
+          244,
+          195
+        ],
+        [
+          139,
+          585,
+          377
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "production_zero_shot": {
+      "acc": 22.9,
+      "not_punch_preds": 339,
+      "macro_f1": 23.1,
+      "per_class": {
+        "landed": {
+          "precision": 73.9,
+          "recall": 8.3,
+          "f1": 15.0,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 11.9,
+          "recall": 54.2,
+          "f1": 19.5,
+          "n": 504
+        },
+        "missed": {
+          "precision": 28.7,
+          "recall": 44.3,
+          "f1": 34.9,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          224,
+          1462,
+          1002
+        ],
+        [
+          23,
+          273,
+          208
+        ],
+        [
+          56,
+          557,
+          488
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    },
+    "rf31_full_lovo": {
+      "acc": 50.3,
+      "macro_f1": 35.2,
+      "per_class": {
+        "landed": {
+          "precision": 64.5,
+          "recall": 65.8,
+          "f1": 65.2,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 12.8,
+          "recall": 8.9,
+          "f1": 10.5,
+          "n": 504
+        },
+        "missed": {
+          "precision": 28.7,
+          "recall": 31.3,
+          "f1": 30.0,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          1769,
+          217,
+          702
+        ],
+        [
+          306,
+          45,
+          153
+        ],
+        [
+          666,
+          90,
+          345
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ],
+      "per_task": {
+        "task_kam2_gh078416": {
+          "n": 46,
+          "acc": 37.0
+        },
+        "task_kam2_gh088416": {
+          "n": 159,
+          "acc": 52.2
+        },
+        "task_kam2_gh098416": {
+          "n": 61,
+          "acc": 42.6
+        },
+        "task_kam2_gh108416": {
+          "n": 97,
+          "acc": 52.6
+        },
+        "task_kam2_gh118416": {
+          "n": 175,
+          "acc": 53.7
+        },
+        "task_kam2_gh128416": {
+          "n": 92,
+          "acc": 59.8
+        },
+        "task_kam2_gh138416": {
+          "n": 113,
+          "acc": 48.7
+        },
+        "task_kam2_gh148416": {
+          "n": 140,
+          "acc": 61.4
+        },
+        "task_kam2_gh158416": {
+          "n": 111,
+          "acc": 49.5
+        },
+        "task_kam2_gh168416": {
+          "n": 208,
+          "acc": 48.1
+        },
+        "task_kam2_gh178416": {
+          "n": 260,
+          "acc": 50.8
+        },
+        "task_kam2_gh188416": {
+          "n": 64,
+          "acc": 37.5
+        },
+        "task_kam2_gh198416": {
+          "n": 96,
+          "acc": 40.6
+        },
+        "task_kam2_gh208416": {
+          "n": 68,
+          "acc": 39.7
+        },
+        "task_kam2_gh218416": {
+          "n": 29,
+          "acc": 58.6
+        },
+        "task_kam4_gh069681": {
+          "n": 238,
+          "acc": 53.8
+        },
+        "task_kam4_gh079681": {
+          "n": 188,
+          "acc": 46.8
+        },
+        "task_kam4_gh089681": {
+          "n": 226,
+          "acc": 50.4
+        },
+        "task_kam4_gh099681": {
+          "n": 253,
+          "acc": 50.2
+        },
+        "task_kam4_gh109681": {
+          "n": 133,
+          "acc": 52.6
+        },
+        "task_kam4_gh119681": {
+          "n": 172,
+          "acc": 48.3
+        },
+        "task_kam4_gh129681": {
+          "n": 239,
+          "acc": 44.8
+        },
+        "task_kam4_gh139681": {
+          "n": 166,
+          "acc": 51.8
+        },
+        "task_kam4_gh149681": {
+          "n": 224,
+          "acc": 50.9
+        },
+        "task_kam4_gh159681": {
+          "n": 258,
+          "acc": 52.3
+        },
+        "task_kam4_gh169681": {
+          "n": 189,
+          "acc": 64.6
+        },
+        "task_kam4_gh179681": {
+          "n": 72,
+          "acc": 45.8
+        },
+        "task_kam4_gh189681": {
+          "n": 85,
+          "acc": 41.2
+        },
+        "task_kam4_gh199681": {
+          "n": 131,
+          "acc": 42.7
+        }
+      }
+    },
+    "rf12_base_lovo": {
+      "acc": 45.4,
+      "macro_f1": 34.9,
+      "per_class": {
+        "landed": {
+          "precision": 64.9,
+          "recall": 54.6,
+          "f1": 59.3,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 12.8,
+          "recall": 14.5,
+          "f1": 13.6,
+          "n": 504
+        },
+        "missed": {
+          "precision": 28.1,
+          "recall": 37.1,
+          "f1": 32.0,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          1468,
+          344,
+          876
+        ],
+        [
+          258,
+          73,
+          173
+        ],
+        [
+          537,
+          155,
+          409
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ],
+      "per_task": {
+        "task_kam2_gh078416": {
+          "n": 46,
+          "acc": 39.1
+        },
+        "task_kam2_gh088416": {
+          "n": 159,
+          "acc": 47.8
+        },
+        "task_kam2_gh098416": {
+          "n": 61,
+          "acc": 41.0
+        },
+        "task_kam2_gh108416": {
+          "n": 97,
+          "acc": 45.4
+        },
+        "task_kam2_gh118416": {
+          "n": 175,
+          "acc": 49.7
+        },
+        "task_kam2_gh128416": {
+          "n": 92,
+          "acc": 57.6
+        },
+        "task_kam2_gh138416": {
+          "n": 113,
+          "acc": 42.5
+        },
+        "task_kam2_gh148416": {
+          "n": 140,
+          "acc": 52.1
+        },
+        "task_kam2_gh158416": {
+          "n": 111,
+          "acc": 41.4
+        },
+        "task_kam2_gh168416": {
+          "n": 208,
+          "acc": 45.2
+        },
+        "task_kam2_gh178416": {
+          "n": 260,
+          "acc": 47.7
+        },
+        "task_kam2_gh188416": {
+          "n": 64,
+          "acc": 45.3
+        },
+        "task_kam2_gh198416": {
+          "n": 96,
+          "acc": 34.4
+        },
+        "task_kam2_gh208416": {
+          "n": 68,
+          "acc": 27.9
+        },
+        "task_kam2_gh218416": {
+          "n": 29,
+          "acc": 55.2
+        },
+        "task_kam4_gh069681": {
+          "n": 238,
+          "acc": 43.7
+        },
+        "task_kam4_gh079681": {
+          "n": 188,
+          "acc": 44.1
+        },
+        "task_kam4_gh089681": {
+          "n": 226,
+          "acc": 48.7
+        },
+        "task_kam4_gh099681": {
+          "n": 253,
+          "acc": 48.2
+        },
+        "task_kam4_gh109681": {
+          "n": 133,
+          "acc": 46.6
+        },
+        "task_kam4_gh119681": {
+          "n": 172,
+          "acc": 47.1
+        },
+        "task_kam4_gh129681": {
+          "n": 239,
+          "acc": 43.5
+        },
+        "task_kam4_gh139681": {
+          "n": 166,
+          "acc": 46.4
+        },
+        "task_kam4_gh149681": {
+          "n": 224,
+          "acc": 42.9
+        },
+        "task_kam4_gh159681": {
+          "n": 258,
+          "acc": 46.5
+        },
+        "task_kam4_gh169681": {
+          "n": 189,
+          "acc": 50.3
+        },
+        "task_kam4_gh179681": {
+          "n": 72,
+          "acc": 44.4
+        },
+        "task_kam4_gh189681": {
+          "n": 85,
+          "acc": 37.6
+        },
+        "task_kam4_gh199681": {
+          "n": 131,
+          "acc": 35.9
+        }
+      }
+    },
+    "amateur_rf12_to_olympic": {
+      "acc": 25.2,
+      "macro_f1": 25.3,
+      "per_class": {
+        "landed": {
+          "precision": 70.2,
+          "recall": 12.7,
+          "f1": 21.5,
+          "n": 2688
+        },
+        "blocked": {
+          "precision": 11.5,
+          "recall": 49.6,
+          "f1": 18.7,
+          "n": 504
+        },
+        "missed": {
+          "precision": 29.8,
+          "recall": 44.4,
+          "f1": 35.7,
+          "n": 1101
+        }
+      },
+      "cm": [
+        [
+          342,
+          1402,
+          944
+        ],
+        [
+          48,
+          250,
+          206
+        ],
+        [
+          97,
+          515,
+          489
+        ]
+      ],
+      "labels": [
+        "landed",
+        "blocked",
+        "missed"
+      ]
+    }
+  }
+}

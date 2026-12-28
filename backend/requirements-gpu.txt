@@ -1,0 +1,15 @@
+# Full GPU-accelerated Computer Vision & Deep Learning stack
+-r requirements.txt
+
+# PyTorch (for CUDA 12.x on Windows/Linux, install matching wheel from https://pytorch.org/get-started/locally/)
+torch>=2.3.0
+torchvision>=0.18.0
+
+# Detection, ByteTrack & Pose Estimation (YOLOv8 / YOLO11)
+ultralytics>=8.3.0
+
+# Optional MediaPipe BlazePose fallback (note: check wheel availability for your Python version)
+# mediapipe>=0.10.14
+
+# Fast track assignment for anti-swap ReID matching
+lapx>=0.5.9

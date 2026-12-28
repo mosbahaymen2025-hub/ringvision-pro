@@ -1,0 +1,102 @@
+{
+  "updated_at": "2026-12-27T09:20:25.073005+00:00",
+  "model_label": "v3-base12-tuned-rf",
+  "engine": "sklearn_random_forest",
+  "model_path": "C:\\Users\\USER\\.gemini\\antigravity\\scratch\\ringvision-pro\\backend\\data\\punch_classifier.pkl",
+  "total_labels": 282,
+  "trainable_labels": 282,
+  "excluded_placeholders": 512,
+  "auto_labels_excluded": 512,
+  "training_scope": "human_measured_only",
+  "feature_version": 3,
+  "feature_count": 12,
+  "class_counts": {
+    "landed": 25,
+    "blocked": 40,
+    "missed": 44,
+    "not_punch": 173
+  },
+  "outcome_counts": {
+    "landed": 25,
+    "blocked": 40,
+    "missed": 44
+  },
+  "cv_folds": 5,
+  "overall_accuracy_pct": 44.0,
+  "macro_f1_pct": 42.5,
+  "all_class_accuracy_pct": 74.1,
+  "train_accuracy_pct": 99.1,
+  "per_class": {
+    "landed": {
+      "precision": 39.1,
+      "recall": 36.0,
+      "f1": 37.5,
+      "support": 25
+    },
+    "blocked": {
+      "precision": 40.0,
+      "recall": 35.0,
+      "f1": 37.3,
+      "support": 40
+    },
+    "missed": {
+      "precision": 49.0,
+      "recall": 56.8,
+      "f1": 52.6,
+      "support": 44
+    },
+    "not_punch": {
+      "precision": 93.1,
+      "recall": 93.1,
+      "f1": 93.1,
+      "support": 173
+    }
+  },
+  "confusion_matrix": [
+    [
+      9,
+      7,
+      5,
+      4
+    ],
+    [
+      6,
+      14,
+      17,
+      3
+    ],
+    [
+      5,
+      9,
+      25,
+      5
+    ],
+    [
+      3,
+      5,
+      4,
+      161
+    ]
+  ],
+  "labels": [
+    "landed",
+    "blocked",
+    "missed",
+    "not_punch"
+  ],
+  "ready_for_rerun": false,
+  "old_thresholds": {
+    "velocity_threshold_torso_per_sec": 3.1,
+    "deceleration_spike_threshold": 18.0,
+    "head_snap_accel_threshold": 3.5,
+    "audio_transient_z_threshold": 2.5
+  },
+  "new_thresholds": {
+    "velocity_threshold_torso_per_sec": 2.5,
+    "deceleration_spike_threshold": 24.0,
+    "head_snap_accel_threshold": 4.8,
+    "audio_transient_z_threshold": 2.0
+  },
+  "old_accuracy_pct": 75.2,
+  "new_accuracy_pct": 77.1
+}
