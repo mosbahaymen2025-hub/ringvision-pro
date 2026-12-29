@@ -420,5 +420,60 @@
       "blocked": 32.6,
       "missed": 50.0
     }
-  }
+  },
+  "zero_shot_vlm_smolvlm2_2_2b": {
+    "model": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "mode": "zero-shot, 8 frames (96x96 crops upscaled to 256px), 1-2 word answer",
+    "n_test": 183,
+    "test_tasks": "gh078416, gh098416, gh188416 (3 unseen videos, same grouped test)",
+    "prompt_3class": {
+      "acc": 54.1,
+      "macro_f1": 26.6,
+      "predictions": {
+        "landed": 177,
+        "blocked": 6,
+        "missed": 0
+      },
+      "valid": 183,
+      "confusion_rows_true_L_B_M": [
+        [
+          97,
+          4,
+          0
+        ],
+        [
+          32,
+          2,
+          0
+        ],
+        [
+          48,
+          0,
+          0
+        ]
+      ]
+    },
+    "prompt_blocked_binary": {
+      "answers": {
+        "no": 183,
+        "yes": 0
+      },
+      "true_blocked": 34
+    },
+    "blend_with_video16_acc": {
+      "w_vlm_0.2": 64.5,
+      "w_vlm_0.3": 62.3,
+      "w_vlm_0.4": 57.4,
+      "w_vlm_0.5": 54.1
+    },
+    "conclusion": "Zero-shot VLM is weak and hurts when blended. Not used in the app. Dataset authors say these clips are for FINE-TUNING Qwen-VL; only fine-tuning could make it useful. Video16 model stays best (65.6%).",
+    "runtime": "0.4 s/clip on RTX 2060 after load (fp16, 4.7GB VRAM, image tokens reduced to 36 per frame)"
+  },
+  "competitor_methods_checked": [
+    "CompuBox Reimagined (shangar21/compubox): CNN hit detector on fist/head crops + YOLO-Pose + LSTM punch type; reports about 80% hit detection on their own data.",
+    "Punch type and hit judgement with ST-GCN++ skeletons (SCITEPRESS 2024): hit/miss only (no blocked class).",
+    "FACTS (2024): raw-video transformer, 83.25% on this Olympic dataset, uses about 8,000 clips; our 2,278 clips and 65.6% on 3 unseen videos.",
+    "BoxMind (2026): labels punch effectiveness (Effective/Ineffective) with closed-loop AI; no open model released.",
+    "Kaggle/HF Boxing Punch Classification dataset (NealBeans): clips labeled landed/blocked/missed, designed for fine-tuning vision LLMs."
+  ]
 }

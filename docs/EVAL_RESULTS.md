@@ -260,6 +260,8 @@ and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eva
 - Best honest unseen-video result: **65.6%** with 16 frames (8-frame model 64.5%; old pose-feature LOVO: 52-57%).
 - Flip test-time augmentation and averaging the 8-frame + 16-frame models did NOT help (about 60%, blocked F1 0). Keep the single 16-frame model. Detailed numbers: `video_report_ensemble.json` inside the report JSON.
 - Adding anatomy/pose features to the video model does not help (64.1% -> 64.7%, within noise).
+- **Free vision-language model test (SmolVLM2-2.2B-Instruct, zero-shot, 8 frames)**: 54.1% accuracy, 26.6% macro-F1 on the same 183 clips. It predicts "landed" for 177 of 183 clips and "missed" for 0. A focused yes/no prompt ("is the fist blocked?") answered "no" for all 183 clips (34 are truly blocked). Blending it with the video model lowers accuracy (62.3-64.5%). So zero-shot VLM is NOT used. The dataset authors say these clips are for fine-tuning a vision LLM (Qwen-VL); zero-shot does not work on these small crops.
+- **How other teams solve it**: CompuBox Reimagined (CNN hit detector + YOLO-Pose + LSTM, about 80% on own data); ST-GCN++ skeleton hit/miss (no blocked class); FACTS raw-video transformer 83.25% on this Olympic dataset with about 8,000 clips; BoxMind labels effective/ineffective punches but no open model. Our raw-video model is the best honest result we measured on unseen videos (65.6%).
 - The 75% target was NOT reached. Blocked punches are still the weak class (F1 29.8%).
 - The model is about 250 MB, so it is not in the repo and NOT wired into the live pipeline yet.
   Next step: cut clips for the author's reviewed sparring events, test zero-shot accuracy, and
