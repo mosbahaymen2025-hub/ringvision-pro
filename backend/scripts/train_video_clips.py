@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--backbone", default="r2plus1d_18", choices=["r2plus1d_18", "r3d_18", "s3d", "mvit_v2_s"])
     args = ap.parse_args()
     tag = args.tag or args.split
     torch.manual_seed(args.seed); np.random.seed(args.seed)
@@ -90,9 +91,21 @@ def main():
     va_ld = DataLoader(va_ds, batch_size=16, shuffle=False, num_workers=0)
     te_ld = DataLoader(te_ds, batch_size=16, shuffle=False, num_workers=0)
 
-    weights = torchvision.models.video.R2Plus1D_18_Weights.KINETICS400_V1
-    model = torchvision.models.video.r2plus1d_18(weights=weights)
-    model.fc = nn.Linear(model.fc.in_features, 3)
+    V = torchvision.models.video
+    if args.backbone == "r2plus1d_18":
+        model = V.r2plus1d_18(weights=V.R2Plus1D_18_Weights.KINETICS400_V1)
+    elif args.backbone == "r3d_18":
+        model = V.r3d_18(weights=V.R3D_18_Weights.KINETICS400_V1)
+    elif args.backbone == "s3d":
+        model = V.s3d(weights=V.S3D_Weights.KINETICS400_V1)
+    else:
+        model = V.mvit_v2_s(weights=V.MViT_V2_S_Weights.KINETICS400_V1)
+    if hasattr(model, "fc") and isinstance(model.fc, nn.Linear):
+        model.fc = nn.Linear(model.fc.in_features, 3)
+    elif hasattr(model, "head") and isinstance(model.head, nn.Linear):
+        model.head = nn.Linear(model.head.in_features, 3)
+    else:
+        raise SystemExit("no final layer found")
     model = model.to(device)
     counts = np.bincount(y[tr], minlength=3).astype(float)
     cw = torch.tensor(counts.sum() / (3.0 * np.maximum(counts, 1.0)), dtype=torch.float32).to(device)
@@ -129,7 +142,7 @@ def main():
         print(f"  {c:<8} P {p[i]*100:5.1f} R {r[i]*100:5.1f} F1 {f1c[i]*100:5.1f} support {int(s[i])}", flush=True)
     print("  confusion (rows=true landed/blocked/missed):", cm.tolist(), flush=True)
     torch.save(model.state_dict(), HF / f"video_model_{tag}.pt")
-    report = {"split": args.split, "tag": tag, "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
+    report = {"split": args.split, "tag": tag, "backbone": args.backbone, "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
               "n_test": int(len(yy)), "n_train": int(tr.sum()), "epochs": args.epochs, "frames": args.frames, "lr": args.lr,
               "per_class": {OUT[i]: {"precision": round(float(p[i]*100), 1), "recall": round(float(r[i]*100), 1),
                                      "f1": round(float(f1c[i]*100), 1), "support": int(s[i])} for i in range(3)},

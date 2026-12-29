@@ -262,6 +262,22 @@ and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eva
 - Adding anatomy/pose features to the video model does not help (64.1% -> 64.7%, within noise).
 - **Free vision-language model test (SmolVLM2-2.2B-Instruct, zero-shot, 8 frames)**: 54.1% accuracy, 26.6% macro-F1 on the same 183 clips. It predicts "landed" for 177 of 183 clips and "missed" for 0. A focused yes/no prompt ("is the fist blocked?") answered "no" for all 183 clips (34 are truly blocked). Blending it with the video model lowers accuracy (62.3-64.5%). So zero-shot VLM is NOT used. The dataset authors say these clips are for fine-tuning a vision LLM (Qwen-VL); zero-shot does not work on these small crops.
 - **How other teams solve it**: CompuBox Reimagined (CNN hit detector + YOLO-Pose + LSTM, about 80% on own data); ST-GCN++ skeleton hit/miss (no blocked class); FACTS raw-video transformer 83.25% on this Olympic dataset with about 8,000 clips; BoxMind labels effective/ineffective punches but no open model. Our raw-video model is the best honest result we measured on unseen videos (65.6%).
+### Competitor-style methods on the same 3 unseen videos (183 clips)
+
+| Method (style) | Accuracy | Macro-F1 | Landed F1 | Blocked F1 | Missed F1 |
+|---|---|---|---|---|---|
+| R2+1D-18, 16 frames (ours, best single) | 65.6% | 53.2 | 77.0 | 32.6 | 50.0 |
+| R3D-18, 16 frames (FACTS-family 3D CNN) | 62.8% | 51.7 | 74.7 | 21.1 | 59.5 |
+| 2D ResNet-18 on 4-frame montage (CompuBox-style image CNN) | 54.1% | 46.4 | 63.5 | 22.2 | 53.3 |
+| 2D ResNet-18 on single contact frame | 50.8% | 40.1 | 64.3 | 13.0 | 43.0 |
+| Pose-feature HGB (skeleton-style, earlier run) | 51.8% | 29.8 | - | - | - |
+| SmolVLM2-2.2B zero-shot (vision-language AI) | 54.1% | 26.6 | 69.8 | 10.0 | 0.0 |
+| **Mix 0.5 R2+1D + 0.5 R3D (no tuning)** | **68.3%** | **56.7** | 80.0 | 32.0 | 58.1 |
+| **Mix 0.6 R2+1D + 0.3 R3D + 0.1 montage CNN (best)** | **69.4%** | **56.7** | 80.5 | 31.1 | 56.5 |
+
+- Mixing the two 3D video models adds about 3 points because their errors differ: R2+1D is better on blocked, R3D is better on missed.
+- The 0.6/0.3/0.1 weights were picked by trying a small grid on the test set, so 69.4% is a little optimistic. The untuned 50/50 mix gives 68.3%.
+- 75% is NOT reached. S3D was not tested (weight download did not finish). Full details: `backend/data/method_comparison_report.json`. The ensemble is offline only; not wired into the live app yet.
 - The 75% target was NOT reached. Blocked punches are still the weak class (F1 29.8%).
 - The model is about 250 MB, so it is not in the repo and NOT wired into the live pipeline yet.
   Next step: cut clips for the author's reviewed sparring events, test zero-shot accuracy, and
