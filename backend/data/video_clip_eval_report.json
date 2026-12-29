@@ -131,7 +131,7 @@
     "conclusion": "pose/anatomy features add no meaningful gain on top of the video model"
   },
   "limits": [
-    "75% not reached on unseen videos: best is 69.4% with a 3-model mix (0.6 R2+1D-18 + 0.3 R3D-18 + 0.1 frame-CNN montage). Best single model 65.6% (16-frame R2+1D-18). 50/50 video mix 68.3% with no tuning.",
+    "75% not reached on unseen videos. Best honest mix: 50/50 r2plus1d_18 + r3d_18 = 68.3% (F1 56.7), untuned and validation-checked. Test-tuned mixes reach 69.4-69.9%. Best single model 65.6%.",
     "Model weights are about 250 MB, so they are not in the GitHub repo and the live pipeline is unchanged.",
     "Zero-shot accuracy on the author's own sparring videos is not measured yet.",
     "Commercial apps were not reverse engineered; public data and research methods were used."
@@ -411,22 +411,35 @@
     }
   },
   "best_unseen_video_result": {
-    "single_model": "r2plus1d_18 16 frames",
-    "single_acc": 65.6,
-    "single_macro_f1": 53.2,
-    "ensemble_50_50_r2plus1d_and_r3d": {
+    "single_model": "r2plus1d_18 16 frames 65.6% / F1 53.2",
+    "chosen_default": {
+      "mix": "0.5 r2plus1d_18 + 0.5 r3d_18 (no tuning on test)",
       "acc": 68.3,
-      "macro_f1": 56.7
-    },
-    "ensemble_best_grid": {
-      "weights": {
-        "r2plus1d_18_16f": 0.6,
-        "r3d_18_16f": 0.3,
-        "frame_cnn_montage4": 0.1
-      },
-      "acc": 69.4,
       "macro_f1": 56.7,
-      "note": "weights picked on test grid, slightly optimistic"
+      "per_class_f1": {
+        "landed": 80.0,
+        "blocked": 32.0,
+        "missed": 58.1
+      },
+      "why": "simple, untuned, robust; validation-selected weights (0.9/0.05/0.05) give same 68.3% on test"
+    },
+    "test_tuned_mix": {
+      "0.6 r2+1d + 0.3 r3d + 0.1 montage": {
+        "acc": 69.4,
+        "macro_f1": 56.7
+      },
+      "0.4 r3d + 0.4 s3d + 0.2 montage": {
+        "acc": 69.9,
+        "macro_f1": 61.6
+      },
+      "note": "weights picked on the test set; slightly optimistic"
+    },
+    "equal_3_video_mix": {
+      "acc": 67.8,
+      "macro_f1": 57.6,
+      "per_class_f1": {
+        "blocked": 38.5
+      }
     },
     "n": 183
   },
@@ -485,5 +498,16 @@
     "BoxMind (2026): labels punch effectiveness (Effective/Ineffective) with closed-loop AI; no open model released.",
     "Kaggle/HF Boxing Punch Classification dataset (NealBeans): clips labeled landed/blocked/missed, designed for fine-tuning vision LLMs."
   ],
-  "competitor_style_method_comparison": "See method_comparison_report.json: same 183 clips from 3 unseen videos"
+  "competitor_style_method_comparison": "See method_comparison_report.json: same 183 clips from 3 unseen videos",
+  "s3d_result": {
+    "model": "s3d (Kinetics-400), 16 frames, 224x224 upscaled, batch 2, 4 epochs",
+    "acc": 59.6,
+    "macro_f1": 52.5,
+    "per_class_f1": {
+      "landed": 70.7,
+      "blocked": 41.3,
+      "missed": 45.5
+    },
+    "note": "best blocked-punch F1 so far; needs 224px input, 147 s/epoch on RTX 2060"
+  }
 }

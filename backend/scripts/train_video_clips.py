@@ -18,8 +18,8 @@ VAL_TASKS = ["task_kam2_gh108416", "task_kam2_gh198416", "task_kam2_gh208416"]
 
 
 class ClipDS(Dataset):
-    def __init__(self, clips, rows, y, picks, train):
-        self.clips, self.rows, self.y, self.picks, self.train = clips, rows, y, picks, train
+    def __init__(self, clips, rows, y, picks, train, size=0):
+        self.clips, self.rows, self.y, self.picks, self.train, self.size = clips, rows, y, picks, train, size
 
     def __len__(self):
         return len(self.rows)
@@ -28,6 +28,8 @@ class ClipDS(Dataset):
         clip = self.clips[self.rows[k]]
         fr = clip[self.picks].astype(np.float32) / 255.0          # (T, H, W, 3)
         x = torch.from_numpy(fr).permute(3, 0, 1, 2)              # (3, T, H, W)
+        if self.size and x.shape[-1] != self.size:
+            x = torch.nn.functional.interpolate(x[None], size=(x.shape[1], self.size, self.size), mode="trilinear", align_corners=False)[0]
         if self.train:
             if torch.rand(1).item() < 0.5:
                 x = torch.flip(x, dims=[3])
@@ -63,6 +65,7 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--tag", default="")
     ap.add_argument("--backbone", default="r2plus1d_18", choices=["r2plus1d_18", "r3d_18", "s3d", "mvit_v2_s"])
+    ap.add_argument("--resize", type=int, default=0)
     args = ap.parse_args()
     tag = args.tag or args.split
     torch.manual_seed(args.seed); np.random.seed(args.seed)
@@ -84,9 +87,10 @@ def main():
         va, te = train_test_split(te_all, test_size=0.5, random_state=args.seed, stratify=y[te_all])
     print(f"split={args.split} train={tr.sum()} val={va.sum()} test={te.sum()} classes_train={np.bincount(y[tr], minlength=3).tolist()}", flush=True)
 
-    tr_ds = ClipDS(clips, rows[tr], y[tr], picks, True)
-    va_ds = ClipDS(clips, rows[va], y[va], picks, False)
-    te_ds = ClipDS(clips, rows[te], y[te], picks, False)
+    rsize = args.resize or (160 if args.backbone == "s3d" else 0)
+    tr_ds = ClipDS(clips, rows[tr], y[tr], picks, True, rsize)
+    va_ds = ClipDS(clips, rows[va], y[va], picks, False, rsize)
+    te_ds = ClipDS(clips, rows[te], y[te], picks, False, rsize)
     tr_ld = DataLoader(tr_ds, batch_size=args.batch, shuffle=True, num_workers=0, pin_memory=True, drop_last=True)
     va_ld = DataLoader(va_ds, batch_size=16, shuffle=False, num_workers=0)
     te_ld = DataLoader(te_ds, batch_size=16, shuffle=False, num_workers=0)
@@ -100,7 +104,10 @@ def main():
         model = V.s3d(weights=V.S3D_Weights.KINETICS400_V1)
     else:
         model = V.mvit_v2_s(weights=V.MViT_V2_S_Weights.KINETICS400_V1)
-    if hasattr(model, "fc") and isinstance(model.fc, nn.Linear):
+    if args.backbone == "s3d":
+        last = model.classifier[-1]
+        model.classifier[-1] = nn.Conv3d(last.in_channels, 3, kernel_size=1)
+    elif hasattr(model, "fc") and isinstance(model.fc, nn.Linear):
         model.fc = nn.Linear(model.fc.in_features, 3)
     elif hasattr(model, "head") and isinstance(model.head, nn.Linear):
         model.head = nn.Linear(model.head.in_features, 3)
@@ -142,7 +149,7 @@ def main():
         print(f"  {c:<8} P {p[i]*100:5.1f} R {r[i]*100:5.1f} F1 {f1c[i]*100:5.1f} support {int(s[i])}", flush=True)
     print("  confusion (rows=true landed/blocked/missed):", cm.tolist(), flush=True)
     torch.save(model.state_dict(), HF / f"video_model_{tag}.pt")
-    report = {"split": args.split, "tag": tag, "backbone": args.backbone, "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
+    report = {"split": args.split, "tag": tag, "backbone": args.backbone, "resize": (args.resize or (160 if args.backbone == "s3d" else 0)), "test_acc": round(float(te_acc), 1), "test_macro_f1": round(float(te_f1), 1),
               "n_test": int(len(yy)), "n_train": int(tr.sum()), "epochs": args.epochs, "frames": args.frames, "lr": args.lr,
               "per_class": {OUT[i]: {"precision": round(float(p[i]*100), 1), "recall": round(float(r[i]*100), 1),
                                      "f1": round(float(f1c[i]*100), 1), "support": int(s[i])} for i in range(3)},

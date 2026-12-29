@@ -274,10 +274,25 @@ and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eva
 | SmolVLM2-2.2B zero-shot (vision-language AI) | 54.1% | 26.6 | 69.8 | 10.0 | 0.0 |
 | **Mix 0.5 R2+1D + 0.5 R3D (no tuning)** | **68.3%** | **56.7** | 80.0 | 32.0 | 58.1 |
 | **Mix 0.6 R2+1D + 0.3 R3D + 0.1 montage CNN (best)** | **69.4%** | **56.7** | 80.5 | 31.1 | 56.5 |
+| S3D, 16 frames, 224x224 (needs 4 epochs only) | 59.6% | 52.5 | 70.7 | 41.3 | 45.5 |
+| Equal 3-video mix (R2+1D + R3D + S3D) | 67.8% | 57.6 | 78.8 | 38.5 | 55.4 |
+| **Mix 0.4 R3D + 0.4 S3D + 0.2 montage CNN (test-tuned)** | **69.9%** | **61.6** | - | - | - |
+| Mix 0.9 R2+1D + 0.05 R3D + 0.05 montage (picked on val videos) | 68.3% | 56.4 | 79.2 | 36.4 | 53.7 |
 
 - Mixing the two 3D video models adds about 3 points because their errors differ: R2+1D is better on blocked, R3D is better on missed.
 - The 0.6/0.3/0.1 weights were picked by trying a small grid on the test set, so 69.4% is a little optimistic. The untuned 50/50 mix gives 68.3%.
-- 75% is NOT reached. S3D was not tested (weight download did not finish). Full details: `backend/data/method_comparison_report.json`. The ensemble is offline only; not wired into the live app yet.
+- S3D gave the best blocked-punch F1 (41.3) but the lowest landed F1. It needs 224x224 input; 147 s per epoch on the RTX 2060.
+- Decision for now: use the **50/50 mix of R2+1D-18 and R3D-18** (68.3%, F1 56.7). It is untuned, and weights picked on the validation videos give the same 68.3% on test. Test-tuned mixes (69.4-69.9%) are a little optimistic.
+- 75% is NOT reached. Full details: `backend/data/method_comparison_report.json`, `method_comparison_with_s3d.json`, `val_selected_mix_report.json`. Mixes are offline only; not wired into the live app yet.
+
+### What could get us to 75%+ (not tried yet)
+1. More labelled clips: FACTS used about 8,000 clips for 83.25%; we have 2,278. The full FACTS annotations list thousands more Olympic punches.
+2. Bigger models (MViTv2, VideoSwin, FACTS-style transformer) and higher resolution (128-160 px) instead of 96 px; needs a bigger GPU (free Colab/Kaggle GPU could do it).
+3. Fine-tune a vision-language model (Qwen2.5-VL) with LoRA; zero-shot failed, but the dataset authors made these clips for fine-tuning.
+4. Use both phone cameras together (two views) and fuse the two predictions; front view helps see blocked punches. Not tested yet.
+5. Fine-tune on the user's own labelled sessions (282 labels now) after cutting clips from his videos with YOLO crops.
+6. Add "uncertain" output for low-confidence calls instead of a forced label, so counted punches are more reliable.
+7. 95% is not realistic on normal phone video: even the best published Olympic-footage result is 83.25%, and CompuBox uses two human operators.
 - The 75% target was NOT reached. Blocked punches are still the weak class (F1 29.8%).
 - The model is about 250 MB, so it is not in the repo and NOT wired into the live pipeline yet.
   Next step: cut clips for the author's reviewed sparring events, test zero-shot accuracy, and
