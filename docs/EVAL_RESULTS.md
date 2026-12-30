@@ -298,3 +298,116 @@ and `backend/scripts/train_video_clips.py`. Report: `backend/data/video_clip_eva
   Next step: cut clips for the author's reviewed sparring events, test zero-shot accuracy, and
   wire it as a second opinion only if it holds up on phone footage.
 - Commercial "pro apps" were not reverse engineered. Public datasets and published methods were used.
+
+## 9. Bigger data + sharper clips + other ideas (2026-12-29/30)
+
+Goal: test the 7 ideas from section 8 honestly on the same video split (test = 3 unseen
+videos, 183 clips; val = 3 other videos, 276 clips; train = 23 videos, 4,150 clips).
+
+Setup: all 29 Olympic videos were re-cut with the same bounding-box recipe. Now **4,609 clips**
+(was 2,278), **128x128** (was 96x96), **24 frames** per clip (16 or 24 frames are sampled at
+train/test time). Test classes: landed 101 / blocked 34 / missed 48.
+Scripts: `extract_video_clips_v2.py`, `train_video_clips_v2.py`, `v2_common.py`,
+`eval_v2_mix.py`, `eval_user_clips.py`, `lora_smolvlm2.py`.
+Reports: `backend/data/v2_128px_mix_report.json`, `v2_128px_report_<tag>.json`,
+`user_clip_eval_report.json`.
+
+### Single models on the 3 unseen videos (183 clips)
+
+| Model | Accuracy | Macro-F1 | Landed F1 | Blocked F1 | Missed F1 | Epochs |
+|---|---|---|---|---|---|---|
+| R2+1D-18, 16 frames, 3-class | 65.6% | 57.9 | 73.7 | 32.1 | 67.9 | 8 (best at 5) |
+| R3D-18, 16 frames, 3-class | 69.4% | 60.0 | 78.3 | 35.6 | 66.1 | 6 |
+| **R2+1D-18, 24 frames, 3-class (best single)** | **71.0%** | **65.3** | 78.7 | 49.2 | 68.1 | 5 |
+| R2+1D-18, 16 frames, 8-class punch labels | 61.2% | 54.1 | 68.0 | 31.4 | 62.8 | 5 |
+| Swin3D-T, 16 frames, 3-class | 52.5% | 44.9 | 66.0 | 28.6 | 40.0 | 5 |
+
+- **Idea 1 (more clips + sharper) works.** Best single model went from 65.6% to **71.0%**
+  and macro-F1 from 53.2 to 65.3. Blocked F1 rose from 32 to 49.
+- **Idea 2 (bigger model) does not work on 6 GB VRAM.** Swin3D-T (84 M params) is weak here
+  (52.5%; 280-300 s/epoch, 3.3 GB). MViTv2-S needs 224 px input and does not fit 6 GB at
+  reasonable batch. Only 5-8 epochs fit in the time available on one RTX 2060.
+- **Idea 7 (longer clips + 8-class labels)** : 24-frame clips helped (71.0% vs 65.6% for 16
+  frames). The 8-class head (head/body x left/right hand) was worse than its 3-class twin
+  (61.2% vs 65.6%), so it is dropped.
+
+### Mixes (weights in probability space, same 183 test clips)
+
+| Mix | Val acc/F1 | Test acc | Test F1 |
+|---|---|---|---|
+| 50/50 R2+1D 16f + R3D 16f | 67.0 / 62.8 | 71.0% | 62.1 |
+| 50/50 R3D 16f + R2 24f | 63.8 / 59.8 | 71.0% | 62.4 |
+| 50/50 Swin 16f + R2 24f | 64.9 / 60.9 | 69.9% | 63.6 |
+| 50/50 R2 24f + R2 8-class | 62.3 / 59.3 | 69.4% | 63.3 |
+| Equal mix of 4 useful models (16f, R3D, 24f, 8c) | 65.9 / 62.2 | 72.1% | 63.0 |
+| Equal mix of all 5 models (incl. Swin) | 63.4 / 59.7 | 71.6% | 62.5 |
+| **Weights picked on val videos: 0.4 R2 16f + 0.4 R3D + 0.2 R2 24f** | 67.8 / 63.3 | **71.6%** | **63.1** |
+
+- Val-selected weights give 0 to Swin and to the 8-class model.
+- The best honest number is now about **71-72%** (single model 71.0%; simple mix 71.0-72.1%;
+  val-selected mix 71.6%). Test n=183, so the 95% interval is about +-7 points. 75% is not
+  reached, and 95% is still not realistic.
+
+### Idea 6: "uncertain" output for low-confidence clips (val-selected mix, test)
+
+| Min confidence | Clips kept | Coverage | Accuracy on kept | Landed precision on kept |
+|---|---|---|---|---|
+| none | 183/183 | 100% | 71.6% | 76.6% |
+| 0.60 | 143/183 | 78.1% | 79.0% | 80.6% |
+| 0.70 | 121/183 | 66.1% | 81.0% | 82.3% |
+| 0.75 | 106/183 | 57.9% | 82.1% | 82.2% |
+| 0.80 | 86/183 | 47.0% | 87.2% | 86.9% |
+| 0.85 | 67/183 | 36.6% | 86.6% | 85.4% |
+
+- This works as a trade: answer only about half the clips, and the answer is right about 87%
+  of the time. It is not wired into the app yet.
+
+### Ideas 4 and 5: two cameras and learning from the user's own sessions
+
+Data: the author's own sparring session `rv-9faea0a7` (front + back phone). 277 clips:
+104 have an outcome label (landed 23, blocked 39, missed 42); the other 173 are no-punch or
+false alarms. Zero-shot = model trained only on Olympic data, no user labels.
+
+| Model | Front view acc/F1 | Back view acc/F1 | Fused acc/F1 | Landed-punch AUC (front/back/fused) |
+|---|---|---|---|---|
+| R2+1D 16f | 39.4 / 18.9 | 40.4 / 19.2 | 40.4 / 19.2 | 0.583 / 0.611 / 0.615 |
+| R3D 16f | 39.4 / 30.8 | 39.4 / 26.5 | 40.4 / 27.4 | 0.706 / 0.590 / **0.728** |
+| R2+1D 24f | 38.5 / 18.6 | 40.4 / 19.2 | 40.4 / 19.2 | 0.530 / 0.587 / 0.563 |
+| R2+1D 16f 8-class | 35.6 / 34.7 | 29.8 / 29.8 | 36.5 / 35.7 | 0.540 / 0.518 / 0.551 |
+
+- On phone video the Olympic model is weak: about 40% 3-class accuracy (chance = 33%).
+  Landed-punch gate (AUC) is 0.52-0.73; R3D is the only one clearly above 0.5, and fusing
+  front+back adds only 0.02 AUC (0.706 -> 0.728). Back view alone is not better than front.
+- Few-shot with the user's 104 labels (3 chronological blocks, train on 2, test on 1,
+  logistic regression on probabilities or embeddings): best 3-class accuracy 45.2%/F1 39.7;
+  landed-vs-rest AUC at best 0.564. 104 labels over 3 blocks is too little to learn from.
+- Decision: two-camera fusion and self-learning are NOT added to the app. The user needs more
+  labelled clips (about 300+ outcome clips in the same setup) before this can work.
+
+### Idea 3: LoRA fine-tune of SmolVLM2-2.2B (vision frozen, rank 8, 4 frames, 256 px)
+
+- Manual LoRA (no peft install; rank 8, 9.0 M trainable params in 168 modules, vision tower
+  frozen), 4 frames at 256 px, 4 clips per step, 300 steps = 1,200 clips seen (one pass over
+  the 1,200 training clips). Training took 3.0 s/step, 4.9 GB VRAM, 17 min including eval.
+- Training loss fell from 1.35 to about 0.34, but on val and test the model answered
+  "landed" for every clip: val 51.1% / F1 22.5, **test 55.2% / F1 23.7** (183/183 landed,
+  0 blocked, 0 missed). It collapsed to the majority class.
+- Verdict: one pass of LoRA on 1,200 clips with 4 frames does not work. It needs many more
+  steps, more frames and probably vision fine-tuning (more VRAM and time). Not kept.
+  Report: `backend/data/vlm_lora300_report.json`.
+
+### Summary for this round
+
+| Idea | Result | Keep? |
+|---|---|---|
+| 1. More clips + 128 px | 65.6% -> 71.0% single, 72.1% mix | yes (offline) |
+| 2. Bigger model (Swin3D-T / MViTv2) | Swin 52.5%; MViTv2 needs 224 px, 6 GB VRAM too small | no |
+| 3. LoRA VLM (SmolVLM2) | collapsed to "landed": 55.2% / F1 23.7 | no |
+| 4. Two-camera fusion | +0.02 AUC on landed only | no |
+| 5. Learn from own sessions | 45% / AUC 0.56 with 104 labels | not yet |
+| 6. "Uncertain" abstention | 87% accuracy on 47% of clips | yes (offline) |
+| 7. 24 frames + 8-class labels | 24f yes (71.0%); 8-class no (61.2%) | 24f yes, 8-class no |
+
+- Live app: still the pose-feature gate + 3-class outcome model. The raw-video models are
+  still offline only (about 125 MB each, not in the repo). Next step: wire the 24-frame
+  model as a second opinion behind a flag and test it on phone clips.

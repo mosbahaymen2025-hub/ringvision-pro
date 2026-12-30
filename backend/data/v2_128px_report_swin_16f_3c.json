@@ -1,0 +1,58 @@
+{
+  "tag": "swin_16f_3c",
+  "backbone": "swin3d_t",
+  "frames": 16,
+  "head": 3,
+  "resize": 0,
+  "test_acc": 52.5,
+  "test_macro_f1": 44.9,
+  "n_test": 183,
+  "n_train": 4150,
+  "epochs": 5,
+  "batch": 4,
+  "lr": 8e-05,
+  "per_class": {
+    "landed": {
+      "precision": 65.7,
+      "recall": 66.3,
+      "f1": 66.0,
+      "support": 101
+    },
+    "blocked": {
+      "precision": 31.0,
+      "recall": 26.5,
+      "f1": 28.6,
+      "support": 34
+    },
+    "missed": {
+      "precision": 38.5,
+      "recall": 41.7,
+      "f1": 40.0,
+      "support": 48
+    }
+  },
+  "confusion": [
+    [
+      67,
+      12,
+      22
+    ],
+    [
+      15,
+      9,
+      10
+    ],
+    [
+      20,
+      8,
+      20
+    ]
+  ],
+  "best_val_f1": 47.0,
+  "seconds": 1422,
+  "test_tasks": [
+    "task_kam2_gh078416",
+    "task_kam2_gh098416",
+    "task_kam2_gh188416"
+  ]
+}

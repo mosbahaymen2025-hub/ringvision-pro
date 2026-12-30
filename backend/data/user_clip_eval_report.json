@@ -1,0 +1,1008 @@
+{
+  "session": "rv-9faea0a7",
+  "n_clips": 277,
+  "n_outcome": 104,
+  "n_landed": 23,
+  "label_counts": {
+    "blocked": 39,
+    "false_positive": 164,
+    "landed": 23,
+    "missed": 42,
+    "not_punch": 9
+  },
+  "models": {
+    "r2_16f_3c": {
+      "front": {
+        "outcome": {
+          "acc": 39.4,
+          "macro_f1": 18.9,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 56.6
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 97.6
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              0,
+              0,
+              39
+            ],
+            [
+              0,
+              1,
+              41
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.583
+      },
+      "back": {
+        "outcome": {
+          "acc": 40.4,
+          "macro_f1": 19.2,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 57.5
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 100.0
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              0,
+              0,
+              39
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.611
+      },
+      "fused": {
+        "outcome": {
+          "acc": 40.4,
+          "macro_f1": 19.2,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 57.5
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 100.0
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              0,
+              0,
+              39
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.615
+      }
+    },
+    "r3d_16f_3c": {
+      "front": {
+        "outcome": {
+          "acc": 39.4,
+          "macro_f1": 30.8,
+          "per_class_f1": {
+            "landed": 33.3,
+            "blocked": 4.8,
+            "missed": 54.2
+          },
+          "per_class_recall": {
+            "landed": 34.8,
+            "blocked": 2.6,
+            "missed": 76.2
+          },
+          "confusion": [
+            [
+              8,
+              1,
+              14
+            ],
+            [
+              8,
+              1,
+              30
+            ],
+            [
+              9,
+              1,
+              32
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.706
+      },
+      "back": {
+        "outcome": {
+          "acc": 39.4,
+          "macro_f1": 26.5,
+          "per_class_f1": {
+            "landed": 16.0,
+            "blocked": 8.0,
+            "missed": 55.6
+          },
+          "per_class_recall": {
+            "landed": 8.7,
+            "blocked": 5.1,
+            "missed": 88.1
+          },
+          "confusion": [
+            [
+              2,
+              4,
+              17
+            ],
+            [
+              0,
+              2,
+              37
+            ],
+            [
+              0,
+              5,
+              37
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.59
+      },
+      "fused": {
+        "outcome": {
+          "acc": 40.4,
+          "macro_f1": 27.4,
+          "per_class_f1": {
+            "landed": 20.7,
+            "blocked": 4.3,
+            "missed": 57.1
+          },
+          "per_class_recall": {
+            "landed": 13.0,
+            "blocked": 2.6,
+            "missed": 90.5
+          },
+          "confusion": [
+            [
+              3,
+              3,
+              17
+            ],
+            [
+              2,
+              1,
+              36
+            ],
+            [
+              1,
+              3,
+              38
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.728
+      }
+    },
+    "r2_24f_3c": {
+      "front": {
+        "outcome": {
+          "acc": 38.5,
+          "macro_f1": 18.6,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 55.9
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 95.2
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              1,
+              0,
+              38
+            ],
+            [
+              2,
+              0,
+              40
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.53
+      },
+      "back": {
+        "outcome": {
+          "acc": 40.4,
+          "macro_f1": 19.2,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 57.5
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 100.0
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              0,
+              0,
+              39
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.587
+      },
+      "fused": {
+        "outcome": {
+          "acc": 40.4,
+          "macro_f1": 19.2,
+          "per_class_f1": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 57.5
+          },
+          "per_class_recall": {
+            "landed": 0.0,
+            "blocked": 0.0,
+            "missed": 100.0
+          },
+          "confusion": [
+            [
+              0,
+              0,
+              23
+            ],
+            [
+              0,
+              0,
+              39
+            ],
+            [
+              0,
+              0,
+              42
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.563
+      }
+    },
+    "r2_16f_8c": {
+      "front": {
+        "outcome": {
+          "acc": 35.6,
+          "macro_f1": 34.7,
+          "per_class_f1": {
+            "landed": 35.8,
+            "blocked": 24.5,
+            "missed": 43.8
+          },
+          "per_class_recall": {
+            "landed": 73.9,
+            "blocked": 15.4,
+            "missed": 33.3
+          },
+          "confusion": [
+            [
+              17,
+              2,
+              4
+            ],
+            [
+              29,
+              6,
+              4
+            ],
+            [
+              26,
+              2,
+              14
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.54
+      },
+      "back": {
+        "outcome": {
+          "acc": 29.8,
+          "macro_f1": 29.8,
+          "per_class_f1": {
+            "landed": 29.3,
+            "blocked": 37.5,
+            "missed": 22.6
+          },
+          "per_class_recall": {
+            "landed": 52.2,
+            "blocked": 30.8,
+            "missed": 16.7
+          },
+          "confusion": [
+            [
+              12,
+              7,
+              4
+            ],
+            [
+              18,
+              12,
+              9
+            ],
+            [
+              29,
+              6,
+              7
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.518
+      },
+      "fused": {
+        "outcome": {
+          "acc": 36.5,
+          "macro_f1": 35.7,
+          "per_class_f1": {
+            "landed": 40.9,
+            "blocked": 45.6,
+            "missed": 20.7
+          },
+          "per_class_recall": {
+            "landed": 82.6,
+            "blocked": 33.3,
+            "missed": 14.3
+          },
+          "confusion": [
+            [
+              19,
+              2,
+              2
+            ],
+            [
+              18,
+              13,
+              8
+            ],
+            [
+              33,
+              3,
+              6
+            ]
+          ]
+        },
+        "landed_detect_auc": 0.551
+      }
+    }
+  },
+  "few_shot": {
+    "r2_16f_3c:probs6": {
+      "best_C": 0.01,
+      "cv_acc": 44.2,
+      "cv_macro_f1": 43.4,
+      "per_C": {
+        "0.01": {
+          "acc": 44.2,
+          "f1": 43.4
+        },
+        "0.1": {
+          "acc": 43.3,
+          "f1": 41.8
+        },
+        "1.0": {
+          "acc": 43.3,
+          "f1": 41.3
+        }
+      }
+    },
+    "r2_16f_3c:emb_front": {
+      "best_C": 0.01,
+      "cv_acc": 45.2,
+      "cv_macro_f1": 39.7,
+      "per_C": {
+        "0.01": {
+          "acc": 45.2,
+          "f1": 39.7
+        },
+        "0.1": {
+          "acc": 37.5,
+          "f1": 32.1
+        },
+        "1.0": {
+          "acc": 36.5,
+          "f1": 30.3
+        }
+      }
+    },
+    "r2_16f_3c:emb_back": {
+      "best_C": 0.01,
+      "cv_acc": 34.6,
+      "cv_macro_f1": 29.3,
+      "per_C": {
+        "0.01": {
+          "acc": 34.6,
+          "f1": 29.3
+        },
+        "0.1": {
+          "acc": 28.8,
+          "f1": 24.0
+        },
+        "1.0": {
+          "acc": 28.8,
+          "f1": 23.4
+        }
+      }
+    },
+    "r2_16f_3c:emb_fused": {
+      "best_C": 0.01,
+      "cv_acc": 38.5,
+      "cv_macro_f1": 30.7,
+      "per_C": {
+        "0.01": {
+          "acc": 38.5,
+          "f1": 30.7
+        },
+        "0.1": {
+          "acc": 34.6,
+          "f1": 29.1
+        },
+        "1.0": {
+          "acc": 32.7,
+          "f1": 27.6
+        }
+      }
+    },
+    "r2_16f_3c:probs_fused3": {
+      "best_C": 0.01,
+      "cv_acc": 38.5,
+      "cv_macro_f1": 38.1,
+      "per_C": {
+        "0.01": {
+          "acc": 38.5,
+          "f1": 38.1
+        },
+        "0.1": {
+          "acc": 33.7,
+          "f1": 33.1
+        },
+        "1.0": {
+          "acc": 35.6,
+          "f1": 35.3
+        }
+      }
+    },
+    "r3d_16f_3c:probs6": {
+      "best_C": 0.01,
+      "cv_acc": 29.8,
+      "cv_macro_f1": 29.5,
+      "per_C": {
+        "0.01": {
+          "acc": 29.8,
+          "f1": 29.5
+        },
+        "0.1": {
+          "acc": 26.9,
+          "f1": 26.7
+        },
+        "1.0": {
+          "acc": 27.9,
+          "f1": 27.4
+        }
+      }
+    },
+    "r3d_16f_3c:emb_front": {
+      "best_C": 0.1,
+      "cv_acc": 44.2,
+      "cv_macro_f1": 39.3,
+      "per_C": {
+        "0.01": {
+          "acc": 41.3,
+          "f1": 37.0
+        },
+        "0.1": {
+          "acc": 44.2,
+          "f1": 39.3
+        },
+        "1.0": {
+          "acc": 43.3,
+          "f1": 38.6
+        }
+      }
+    },
+    "r3d_16f_3c:emb_back": {
+      "best_C": 1.0,
+      "cv_acc": 30.8,
+      "cv_macro_f1": 25.9,
+      "per_C": {
+        "0.01": {
+          "acc": 29.8,
+          "f1": 25.2
+        },
+        "0.1": {
+          "acc": 30.8,
+          "f1": 25.9
+        },
+        "1.0": {
+          "acc": 30.8,
+          "f1": 25.9
+        }
+      }
+    },
+    "r3d_16f_3c:emb_fused": {
+      "best_C": 0.01,
+      "cv_acc": 38.5,
+      "cv_macro_f1": 33.0,
+      "per_C": {
+        "0.01": {
+          "acc": 38.5,
+          "f1": 33.0
+        },
+        "0.1": {
+          "acc": 36.5,
+          "f1": 30.0
+        },
+        "1.0": {
+          "acc": 38.5,
+          "f1": 31.4
+        }
+      }
+    },
+    "r3d_16f_3c:probs_fused3": {
+      "best_C": 0.01,
+      "cv_acc": 32.7,
+      "cv_macro_f1": 32.2,
+      "per_C": {
+        "0.01": {
+          "acc": 32.7,
+          "f1": 32.2
+        },
+        "0.1": {
+          "acc": 27.9,
+          "f1": 27.5
+        },
+        "1.0": {
+          "acc": 28.8,
+          "f1": 28.4
+        }
+      }
+    },
+    "r2_24f_3c:probs6": {
+      "best_C": 1.0,
+      "cv_acc": 41.3,
+      "cv_macro_f1": 40.4,
+      "per_C": {
+        "0.01": {
+          "acc": 38.5,
+          "f1": 37.4
+        },
+        "0.1": {
+          "acc": 40.4,
+          "f1": 39.2
+        },
+        "1.0": {
+          "acc": 41.3,
+          "f1": 40.4
+        }
+      }
+    },
+    "r2_24f_3c:emb_front": {
+      "best_C": 0.01,
+      "cv_acc": 45.2,
+      "cv_macro_f1": 42.3,
+      "per_C": {
+        "0.01": {
+          "acc": 45.2,
+          "f1": 42.3
+        },
+        "0.1": {
+          "acc": 35.6,
+          "f1": 32.3
+        },
+        "1.0": {
+          "acc": 38.5,
+          "f1": 36.1
+        }
+      }
+    },
+    "r2_24f_3c:emb_back": {
+      "best_C": 0.01,
+      "cv_acc": 29.8,
+      "cv_macro_f1": 24.8,
+      "per_C": {
+        "0.01": {
+          "acc": 29.8,
+          "f1": 24.8
+        },
+        "0.1": {
+          "acc": 28.8,
+          "f1": 25.2
+        },
+        "1.0": {
+          "acc": 26.9,
+          "f1": 23.8
+        }
+      }
+    },
+    "r2_24f_3c:emb_fused": {
+      "best_C": 0.01,
+      "cv_acc": 34.6,
+      "cv_macro_f1": 28.8,
+      "per_C": {
+        "0.01": {
+          "acc": 34.6,
+          "f1": 28.8
+        },
+        "0.1": {
+          "acc": 31.7,
+          "f1": 27.0
+        },
+        "1.0": {
+          "acc": 29.8,
+          "f1": 25.4
+        }
+      }
+    },
+    "r2_24f_3c:probs_fused3": {
+      "best_C": 0.01,
+      "cv_acc": 39.4,
+      "cv_macro_f1": 38.2,
+      "per_C": {
+        "0.01": {
+          "acc": 39.4,
+          "f1": 38.2
+        },
+        "0.1": {
+          "acc": 38.5,
+          "f1": 38.2
+        },
+        "1.0": {
+          "acc": 38.5,
+          "f1": 38.2
+        }
+      }
+    },
+    "r2_16f_8c:probs6": {
+      "best_C": 0.1,
+      "cv_acc": 41.3,
+      "cv_macro_f1": 40.2,
+      "per_C": {
+        "0.01": {
+          "acc": 40.4,
+          "f1": 39.3
+        },
+        "0.1": {
+          "acc": 41.3,
+          "f1": 40.2
+        },
+        "1.0": {
+          "acc": 39.4,
+          "f1": 38.3
+        }
+      }
+    },
+    "r2_16f_8c:emb_front": {
+      "best_C": 0.01,
+      "cv_acc": 42.3,
+      "cv_macro_f1": 38.5,
+      "per_C": {
+        "0.01": {
+          "acc": 42.3,
+          "f1": 38.5
+        },
+        "0.1": {
+          "acc": 39.4,
+          "f1": 35.2
+        },
+        "1.0": {
+          "acc": 36.5,
+          "f1": 33.2
+        }
+      }
+    },
+    "r2_16f_8c:emb_back": {
+      "best_C": 0.1,
+      "cv_acc": 37.5,
+      "cv_macro_f1": 32.0,
+      "per_C": {
+        "0.01": {
+          "acc": 35.6,
+          "f1": 29.3
+        },
+        "0.1": {
+          "acc": 37.5,
+          "f1": 32.0
+        },
+        "1.0": {
+          "acc": 35.6,
+          "f1": 30.5
+        }
+      }
+    },
+    "r2_16f_8c:emb_fused": {
+      "best_C": 1.0,
+      "cv_acc": 40.4,
+      "cv_macro_f1": 32.9,
+      "per_C": {
+        "0.01": {
+          "acc": 35.6,
+          "f1": 28.7
+        },
+        "0.1": {
+          "acc": 38.5,
+          "f1": 31.4
+        },
+        "1.0": {
+          "acc": 40.4,
+          "f1": 32.9
+        }
+      }
+    },
+    "r2_16f_8c:probs_fused3": {
+      "best_C": 0.01,
+      "cv_acc": 35.6,
+      "cv_macro_f1": 33.3,
+      "per_C": {
+        "0.01": {
+          "acc": 35.6,
+          "f1": 33.3
+        },
+        "0.1": {
+          "acc": 35.6,
+          "f1": 33.2
+        },
+        "1.0": {
+          "acc": 35.6,
+          "f1": 33.1
+        }
+      }
+    }
+  },
+  "few_shot_binary_landed": {
+    "r2_16f_3c:probs6|C=0.01": {
+      "auc": 0.56,
+      "precision": 9.2,
+      "recall": 56.5,
+      "tp": 13,
+      "fp": 129,
+      "fn": 10
+    },
+    "r2_16f_3c:probs6|C=0.1": {
+      "auc": 0.538,
+      "precision": 8.9,
+      "recall": 56.5,
+      "tp": 13,
+      "fp": 133,
+      "fn": 10
+    },
+    "r2_16f_3c:probs6|C=1.0": {
+      "auc": 0.53,
+      "precision": 8.8,
+      "recall": 56.5,
+      "tp": 13,
+      "fp": 134,
+      "fn": 10
+    },
+    "r2_16f_3c:emb_fused|C=0.01": {
+      "auc": 0.299,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 35,
+      "fn": 23
+    },
+    "r2_16f_3c:emb_fused|C=0.1": {
+      "auc": 0.317,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 24,
+      "fn": 23
+    },
+    "r2_16f_3c:emb_fused|C=1.0": {
+      "auc": 0.354,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 19,
+      "fn": 23
+    },
+    "r3d_16f_3c:probs6|C=0.01": {
+      "auc": 0.564,
+      "precision": 10.3,
+      "recall": 34.8,
+      "tp": 8,
+      "fp": 70,
+      "fn": 15
+    },
+    "r3d_16f_3c:probs6|C=0.1": {
+      "auc": 0.466,
+      "precision": 8.1,
+      "recall": 26.1,
+      "tp": 6,
+      "fp": 68,
+      "fn": 17
+    },
+    "r3d_16f_3c:probs6|C=1.0": {
+      "auc": 0.391,
+      "precision": 8.2,
+      "recall": 26.1,
+      "tp": 6,
+      "fp": 67,
+      "fn": 17
+    },
+    "r3d_16f_3c:emb_fused|C=0.01": {
+      "auc": 0.39,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 22,
+      "fn": 23
+    },
+    "r3d_16f_3c:emb_fused|C=0.1": {
+      "auc": 0.41,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 20,
+      "fn": 23
+    },
+    "r3d_16f_3c:emb_fused|C=1.0": {
+      "auc": 0.425,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 19,
+      "fn": 23
+    },
+    "r2_24f_3c:probs6|C=0.01": {
+      "auc": 0.451,
+      "precision": 9.1,
+      "recall": 43.5,
+      "tp": 10,
+      "fp": 100,
+      "fn": 13
+    },
+    "r2_24f_3c:probs6|C=0.1": {
+      "auc": 0.489,
+      "precision": 10.8,
+      "recall": 56.5,
+      "tp": 13,
+      "fp": 107,
+      "fn": 10
+    },
+    "r2_24f_3c:probs6|C=1.0": {
+      "auc": 0.503,
+      "precision": 10.6,
+      "recall": 56.5,
+      "tp": 13,
+      "fp": 110,
+      "fn": 10
+    },
+    "r2_24f_3c:emb_fused|C=0.01": {
+      "auc": 0.39,
+      "precision": 10.0,
+      "recall": 8.7,
+      "tp": 2,
+      "fp": 18,
+      "fn": 21
+    },
+    "r2_24f_3c:emb_fused|C=0.1": {
+      "auc": 0.406,
+      "precision": 9.1,
+      "recall": 8.7,
+      "tp": 2,
+      "fp": 20,
+      "fn": 21
+    },
+    "r2_24f_3c:emb_fused|C=1.0": {
+      "auc": 0.442,
+      "precision": 4.3,
+      "recall": 4.3,
+      "tp": 1,
+      "fp": 22,
+      "fn": 22
+    },
+    "r2_16f_8c:probs6|C=0.01": {
+      "auc": 0.358,
+      "precision": 5.3,
+      "recall": 34.8,
+      "tp": 8,
+      "fp": 142,
+      "fn": 15
+    },
+    "r2_16f_8c:probs6|C=0.1": {
+      "auc": 0.378,
+      "precision": 5.3,
+      "recall": 34.8,
+      "tp": 8,
+      "fp": 143,
+      "fn": 15
+    },
+    "r2_16f_8c:probs6|C=1.0": {
+      "auc": 0.389,
+      "precision": 4.7,
+      "recall": 30.4,
+      "tp": 7,
+      "fp": 141,
+      "fn": 16
+    },
+    "r2_16f_8c:emb_fused|C=0.01": {
+      "auc": 0.451,
+      "precision": 7.1,
+      "recall": 8.7,
+      "tp": 2,
+      "fp": 26,
+      "fn": 21
+    },
+    "r2_16f_8c:emb_fused|C=0.1": {
+      "auc": 0.481,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 18,
+      "fn": 23
+    },
+    "r2_16f_8c:emb_fused|C=1.0": {
+      "auc": 0.511,
+      "precision": 0.0,
+      "recall": 0.0,
+      "tp": 0,
+      "fp": 20,
+      "fn": 23
+    }
+  },
+  "seconds": 68
+}

@@ -1,0 +1,58 @@
+{
+  "tag": "r2_24f_3c",
+  "backbone": "r2plus1d_18",
+  "frames": 24,
+  "head": 3,
+  "resize": 0,
+  "test_acc": 71.0,
+  "test_macro_f1": 65.3,
+  "n_test": 183,
+  "n_train": 4150,
+  "epochs": 5,
+  "batch": 8,
+  "lr": 8e-05,
+  "per_class": {
+    "landed": {
+      "precision": 75.5,
+      "recall": 82.2,
+      "f1": 78.7,
+      "support": 101
+    },
+    "blocked": {
+      "precision": 55.6,
+      "recall": 44.1,
+      "f1": 49.2,
+      "support": 34
+    },
+    "missed": {
+      "precision": 69.6,
+      "recall": 66.7,
+      "f1": 68.1,
+      "support": 48
+    }
+  },
+  "confusion": [
+    [
+      83,
+      9,
+      9
+    ],
+    [
+      14,
+      15,
+      5
+    ],
+    [
+      13,
+      3,
+      32
+    ]
+  ],
+  "best_val_f1": 58.7,
+  "seconds": 5640,
+  "test_tasks": [
+    "task_kam2_gh078416",
+    "task_kam2_gh098416",
+    "task_kam2_gh188416"
+  ]
+}
